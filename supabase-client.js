@@ -680,6 +680,15 @@
     return data || [];
   }
 
+  async function profilesByIds(ids) {
+    if (!CONFIGURED || !ids || !ids.length) return [];
+    const { data, error } = await sb
+      .from("profiles")
+      .select("id, username, display_name, avatar_url, bio")
+      .in("id", ids);
+    return error ? [] : (data || []);
+  }
+
   async function profileUpdate(patch) {
     if (!CONFIGURED) throw new Error("Supabase is not configured.");
     const user = await authGetUser();
@@ -842,7 +851,10 @@
     return data;
   }
 
-  async function postsFeed({ scope = "following", limit = 50 } = {}) {
+  /* scope: "following" (people you follow, not you) or "everyone".
+     before: ISO timestamp cursor for "Show more". recipeId/since: used by
+     the weekly cook-along to collect one recipe's cooks. */
+  async function postsFeed({ scope = "following", limit = 50, before = null, recipeId = null, since = null } = {}) {
     if (!CONFIGURED) return [];
     const user = await authGetUser();
     let query = sb
@@ -851,9 +863,13 @@
       .order("created_at", { ascending: false })
       .limit(limit);
 
+    if (before)   query = query.lt("created_at", before);
+    if (since)    query = query.gte("created_at", since);
+    if (recipeId) query = query.eq("recipe_id", recipeId);
+
     if (scope === "following" && user) {
       const ids = await followsFolloweeIds(user.id);
-      ids.push(user.id);
+      if (!ids.length) return [];
       query = query.in("user_id", ids);
     }
     const { data, error } = await query;
@@ -895,11 +911,26 @@
       caption:   p.caption,
       photoUrl:  p.photo_url,
       createdAt: p.created_at,
+      userId:    p.user_id,
       author:    pmap[p.user_id] || null,
       recipe:    rmap[p.recipe_id] || null,
       likes:     countsRes[i]?.count || 0,
       likedByMe: liked.has(p.id),
     }));
+  }
+
+  /* Lightweight: who cooked what recently. Used for "Most cooked this
+     month" and suggested cooks, without loading every post's likes. */
+  async function postsActivity({ since = null, limit = 500 } = {}) {
+    if (!CONFIGURED) return [];
+    let query = sb
+      .from("cooked_posts")
+      .select("user_id, recipe_id, created_at")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    if (since) query = query.gte("created_at", since);
+    const { data, error } = await query;
+    return error ? [] : (data || []);
   }
 
   async function postsLikeToggle(postId) {
@@ -1148,6 +1179,7 @@
     profiles: {
       byUsername:   profileByUsername,
       search:       profileSearch,
+      byIds:        profilesByIds,
       update:       profileUpdate,
       uploadAvatar: profileUploadAvatar,
     },
@@ -1172,6 +1204,7 @@
       byUser:      postsByUser,
       likeToggle:  postsLikeToggle,
       subscribe:   postsSubscribe,
+      activity:    postsActivity,
     },
 
     cookNotes: {

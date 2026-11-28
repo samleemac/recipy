@@ -9,364 +9,440 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="theme.css" />
   <style>
+    /* ===========================================================
+       Feed — tokens and shared controls
+       =========================================================== */
+    .feed-page { max-width: 1120px; --fd-r: 14px; --fd-r-in: 10px; }
+    .feed-page .page-title { margin-bottom: 6px; }
+    .feed-page .page-sub { margin: 0; max-width: 60ch; }
+
+    .fd-btn, .fd-btn-quiet {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 42px; padding: 0 18px;
+      border-radius: var(--fd-r-in);
+      font: 500 14px var(--sans);
+      white-space: nowrap;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .fd-btn { background: #2E2A25; color: #FAF6F0; }
+    .fd-btn:hover { background: #1A1714; }
+    [data-theme="dark"] .fd-btn { background: #FAF6F0; color: #1E1B18; }
+    [data-theme="dark"] .fd-btn:hover { background: #FFFFFF; }
+    .fd-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .fd-btn-quiet { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .fd-btn-quiet:hover { border-color: var(--text-soft); }
+    .fd-btn svg, .fd-btn-quiet svg { flex: none; }
+
+    .fd-av {
+      flex: none; width: 28px; height: 28px; border-radius: 50%;
+      display: inline-grid; place-items: center; overflow: hidden;
+      background: var(--sage-soft); color: var(--text);
+      font: 500 11px var(--sans);
+      object-fit: cover;
+    }
+    [data-theme="dark"] .fd-av { background: #3A352F; }
+
+    /* ===========================================================
+       Header
+       =========================================================== */
+    .fd-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    /* ===========================================================
+       Weekly cook-along
+       =========================================================== */
+    .ca {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--fd-r);
+      overflow: hidden;
+      margin-bottom: 40px;
+    }
+    .ca[hidden] { display: none; }
+    .ca-photo {
+      display: block; min-height: 340px;
+      background: var(--border) center / cover no-repeat;
+    }
+    .ca-body { padding: 32px 36px; display: flex; flex-direction: column; min-width: 0; }
+    .ca-kicker {
+      display: flex; align-items: center; gap: 8px;
+      margin: 0 0 14px;
+      font: 400 13px var(--sans); color: var(--text-soft);
+    }
+    .ca-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); flex: none; }
+    .ca-title {
+      margin: 0 0 12px;
+      font: 500 34px/1.1 var(--serif);
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .ca-title a { color: inherit; }
+    .ca-text { margin: 0 0 22px; font: 400 15px/1.55 var(--sans); color: var(--text-soft); max-width: 44ch; }
+    .ca-meta {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin: 0 0 22px;
+      font: 400 14px var(--sans); color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .ca-meta .soft { color: var(--text-soft); }
+    .ca-faces { display: inline-flex; }
+    .ca-faces .fd-av { width: 26px; height: 26px; border: 2px solid var(--surface); margin-left: -8px; }
+    .ca-faces .fd-av:first-child { margin-left: 0; }
+    .ca-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+    .ca-strip { display: flex; gap: 8px; flex-wrap: wrap; margin: -6px 0 22px; }
+    .ca-strip:empty { display: none; }
+    .ca-shot {
+      position: relative; display: block; flex: none;
+      width: 64px; height: 64px; border-radius: var(--fd-r-in);
+      background: var(--border) center / cover no-repeat;
+    }
+    .ca-shot .fd-av {
+      position: absolute; right: -4px; bottom: -4px;
+      width: 22px; height: 22px; font-size: 9px;
+      border: 2px solid var(--surface);
+    }
+    .ca-shot-you {
+      display: grid; place-items: center;
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text-soft);
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+    .ca-shot-you:hover { border-color: var(--text-soft); color: var(--text); }
+
+    /* ===========================================================
+       Layout: feed + rail
+       =========================================================== */
+    .feed-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 40px;
+      align-items: start;
+    }
+    .feed-layout > * { min-width: 0; }
+
+    .feed-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 18px;
+    }
     .feed-tabs {
-      display: flex; gap: 6px;
-      margin-bottom: 24px;
+      display: inline-flex; gap: 2px;
+      padding: 3px;
       background: var(--bg-soft);
-      padding: 4px;
-      border-radius: 100px;
-      width: max-content;
+      border: 1px solid var(--border);
+      border-radius: var(--fd-r-in);
     }
     .feed-tab {
-      padding: 8px 18px;
-      font: 600 13px var(--sans);
+      height: 34px; padding: 0 16px;
+      border-radius: 7px;
+      font: 400 14px var(--sans);
       color: var(--text-soft);
-      border-radius: 100px;
       transition: background .15s, color .15s;
     }
-    .feed-tab.is-active { background: var(--green); color: var(--ink); font-weight: 700; }
-    [data-theme="dark"] .feed-tab.is-active { color: #1E1B18; }
+    .feed-tab:hover { color: var(--text); }
+    .feed-tab.is-active {
+      background: var(--surface); color: var(--text); font-weight: 500;
+      box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 0 0 1px var(--border);
+    }
+    .feed-count { font: 400 13px var(--sans); color: var(--text-soft); font-variant-numeric: tabular-nums; }
 
-    .feed-list { display: grid; gap: 18px; max-width: 600px; margin: 0 auto; }
-    .feed-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      animation: feedIn .35s ease both;
-      transition: transform .2s var(--easing), box-shadow .2s var(--easing), border-color .2s;
-    }
-    .feed-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.10);
-      border-color: var(--text-soft);
-    }
-    [data-theme="dark"] .feed-card:hover { box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
-    .feed-skeletons { display: grid; gap: 18px; max-width: 600px; margin: 0 auto; }
-    @keyframes feedIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .feed-head {
-      display: flex; align-items: center; gap: 12px;
-      padding: 16px 18px 12px;
-    }
-    .feed-head a { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-    .feed-head .name  { font: 700 14px var(--sans); color: var(--text); }
-    .feed-head .meta  { font: 400 12px var(--sans); color: var(--text-soft); margin-top: 2px; }
-    .feed-photo {
-      width: 100%; aspect-ratio: 4/3;
-      background-size: cover; background-position: center;
-      background-color: var(--border);
-    }
-    .feed-body { padding: 12px 18px 16px; }
-    .feed-caption { font: 400 15px/1.45 var(--sans); color: var(--text); margin: 0; }
-    .feed-recipe-row {
-      display: flex; align-items: center; gap: 10px;
-      margin-top: 12px;
-      padding: 10px 12px;
-      background: var(--bg);
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font: 500 13px var(--sans);
-    }
-    .feed-recipe-row a { color: var(--green-dark); font-weight: 700; }
-    .feed-actions {
-      display: flex; gap: 6px;
-      padding: 4px 12px 14px;
-    }
-    .feed-action {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px;
-      border-radius: 100px;
-      font: 600 13px var(--sans);
-      color: var(--text-soft);
-      transition: background .15s, color .15s;
-    }
-    .feed-action:hover { background: var(--bg); color: var(--text); }
-    .feed-action.is-liked { color: var(--ochre-dark); }
-    [data-theme="dark"] .feed-action.is-liked { color: var(--ochre); }
-    .feed-action.like-pop svg { animation: likePop .3s var(--easing); }
-    @keyframes likePop {
-      0%   { transform: scale(1); }
-      45%  { transform: scale(1.35); }
-      100% { transform: scale(1); }
-    }
-    .feed-new-banner {
-      position: sticky; top: 80px; z-index: 5;
-      display: none; margin-bottom: 16px;
-      text-align: center;
-    }
+    .feed-new-banner { position: sticky; top: 96px; z-index: 5; display: none; margin-bottom: 14px; text-align: center; }
     .feed-new-banner.show { display: block; }
-    .feed-new-banner button {
-      background: var(--text); color: var(--bg);
-      padding: 8px 16px; border-radius: 100px;
-      font: 700 13px var(--sans);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
-      animation: feedIn .35s ease both;
-    }
+    .feed-new-banner .fd-btn { height: 36px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.16); }
 
-    /* People search */
-    .people-search {
-      margin: 0 0 20px;
-      background: var(--bg-soft);
+    /* ===========================================================
+       Post cards
+       =========================================================== */
+    .feed-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .fc {
+      display: flex; flex-direction: column;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
+      border-radius: var(--fd-r);
+      overflow: hidden;
+      animation: fcIn .3s ease both;
+    }
+    @keyframes fcIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .fc-photo {
+      display: block; aspect-ratio: 1;
+      background: var(--border) center / cover no-repeat;
+    }
+    .fc-body { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 0; }
+    .fc-by { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .fc-by-link { display: flex; align-items: center; gap: 9px; min-width: 0; color: var(--text); }
+    .fc-name { font: 500 14px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fc-date { font: 400 13px var(--sans); color: var(--text-soft); white-space: nowrap; }
+    .fc-like {
+      margin-left: auto;
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 32px; padding: 0 8px; margin-right: -8px;
+      border-radius: 8px;
+      font: 400 13px var(--sans); color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
+      transition: background .15s, color .15s;
+    }
+    .fc-like:hover { background: var(--bg-soft); color: var(--text); }
+    .fc-like.is-liked { color: #B5543C; }
+    [data-theme="dark"] .fc-like.is-liked { color: #E28B72; }
+    .fc-like.pop svg { animation: likePop .3s var(--easing); }
+    @keyframes likePop { 45% { transform: scale(1.3); } }
+    .fc-cap {
+      margin: 10px 0 0;
+      font: 400 15px/1.5 var(--sans); color: var(--text);
+      overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+    }
+    .fc-tag {
+      align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 10px;
+      font: 400 12px var(--sans); color: var(--text-soft);
+    }
+    .fc-recipe {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px;
+      margin: 0 -16px;
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--border);
+      color: var(--text);
+      transition: background .15s;
+    }
+    .fc-recipe:hover { background: var(--bg-soft); }
+    .fc-recipe-title { font: 500 14px/1.3 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fc-recipe-meta { grid-column: 1; font: 400 13px var(--sans); color: var(--text-soft); }
+    .fc-recipe svg { grid-row: 1 / span 2; grid-column: 2; color: var(--text-soft); }
+    .fc-spacer { flex: 1; min-height: 14px; }
+
+    .feed-more { display: flex; justify-content: center; margin-top: 24px; }
+    .feed-more[hidden] { display: none; }
+
+    /* skeletons */
+    .fc-skel { border: 1px solid var(--border); border-radius: var(--fd-r); overflow: hidden; background: var(--surface); }
+    .fc-skel .skeleton-img { aspect-ratio: 1; height: auto; border-radius: 0; }
+
+    /* ===========================================================
+       Empty / prompt states
+       =========================================================== */
+    .fd-empty {
+      padding: 40px 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--fd-r);
+      text-align: left;
+    }
+    .fd-empty h3 { margin: 0 0 8px; font: 500 22px/1.2 var(--serif); letter-spacing: -0.01em; color: var(--text); }
+    .fd-empty p { margin: 0 0 20px; font: 400 15px/1.55 var(--sans); color: var(--text-soft); max-width: 48ch; }
+    .fd-empty .ca-actions { margin-top: 0; }
+    .fd-empty .people-list { margin: 4px 0 20px; max-width: 420px; }
+
+    /* ===========================================================
+       Rail
+       =========================================================== */
+    .feed-rail { position: sticky; top: 100px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .rail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--fd-r);
+      padding: 18px;
+    }
+    .rail-card[hidden] { display: none; }
+    .rail-title { margin: 0 0 4px; font: 500 17px var(--serif); letter-spacing: -0.01em; color: var(--text); }
+    .rail-sub { margin: 0 0 14px; font: 400 13px/1.45 var(--sans); color: var(--text-soft); }
+
+    .people-search-bar {
+      display: flex; align-items: center; gap: 8px;
+      height: 40px; padding: 0 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--fd-r-in);
       transition: border-color .15s;
     }
-    .people-search:focus-within { border-color: var(--sage); }
-    .people-search-bar {
-      display: flex; align-items: center; gap: 10px;
-    }
-    .people-search-bar svg { color: var(--text-soft); flex-shrink: 0; }
+    .people-search-bar:focus-within { border-color: var(--text-soft); }
+    .people-search-bar svg { color: var(--text-soft); flex: none; }
     .people-search-bar input {
-      flex: 1;
-      padding: 8px 4px;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font: 500 14px var(--sans);
+      flex: 1; min-width: 0; height: 100%;
+      background: transparent; border: 0; outline: none;
+      color: var(--text); font: 400 14px var(--sans);
     }
-    .people-search-bar input:focus { outline: none; }
-    .people-results {
-      display: grid; gap: 10px;
-      margin-top: 12px;
-    }
-    .people-results:empty { display: none; }
+    .people-list { display: grid; gap: 2px; margin-top: 12px; }
+    .people-list:empty { display: none; }
+    .people-label { margin: 14px 0 0; font: 400 12px var(--sans); color: var(--text-soft); }
     .people-row {
-      display: grid;
-      grid-template-columns: 44px 1fr auto;
-      gap: 12px;
-      align-items: center;
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+      padding: 8px; margin: 0 -8px;
+      border-radius: var(--fd-r-in);
       cursor: pointer;
       transition: background .12s;
     }
     .people-row:hover { background: var(--bg-soft); }
-    .people-row .avatar-md { width: 44px; height: 44px; font-size: 16px; }
-    .people-row-name { font: 700 14px var(--sans); color: var(--text); }
-    .people-row-sub  { font: 400 12px var(--sans); color: var(--text-soft); margin-top: 2px; }
-    .people-row-bio  { font: 400 12px var(--sans); color: var(--text-soft); margin-top: 4px;
-                       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .people-row .fd-av { width: 36px; height: 36px; font-size: 13px; }
+    .people-row-name { font: 500 14px var(--sans); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .people-row-sub  { font: 400 12px var(--sans); color: var(--text-soft); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .people-follow-btn {
-      padding: 8px 14px;
-      border-radius: 100px;
-      font: 700 12px var(--sans);
-      transition: background .12s, color .12s;
+      height: 30px; padding: 0 12px;
+      border-radius: 8px;
+      font: 500 13px var(--sans);
+      background: #2E2A25; color: #FAF6F0;
+      transition: background .12s, color .12s, border-color .12s;
     }
-    .people-follow-btn.is-following {
-      background: var(--bg-soft);
-      color: var(--text-soft);
-      border: 1.5px solid var(--border);
+    [data-theme="dark"] .people-follow-btn { background: #FAF6F0; color: #1E1B18; }
+    .people-follow-btn.is-following,
+    [data-theme="dark"] .people-follow-btn.is-following {
+      background: transparent; color: var(--text-soft);
+      border: 1px solid var(--border);
     }
-    .people-follow-btn:not(.is-following) {
-      background: var(--ochre);
-      color: var(--white);
-    }
-    .people-follow-btn:not(.is-following):hover { background: var(--ochre-dark); }
-    .people-empty {
-      padding: 14px 4px;
-      font: 400 13px var(--sans);
-      color: var(--text-soft);
-    }
+    .people-empty { padding: 10px 0 0; font: 400 13px var(--sans); color: var(--text-soft); }
 
-    .feed-error { text-align: center; }
-    .feed-error .btn { margin-top: 14px; }
+    .rail-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
+    .rail-item {
+      display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center;
+      padding: 6px; margin: 0 -6px;
+      border-radius: var(--fd-r-in);
+      transition: background .15s;
+    }
+    .rail-item:hover { background: var(--bg-soft); }
+    .rail-thumb { width: 44px; height: 44px; border-radius: 8px; background: var(--border) center / cover no-repeat; }
+    .rail-item-title { font: 500 14px/1.3 var(--sans); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rail-item-meta { font: 400 12px var(--sans); color: var(--text-soft); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    @media (max-width: 640px) {
-      .feed-tabs { width: 100%; }
-      .feed-tab { flex: 1; text-align: center; }
-      .feed-head { padding: 12px 14px 10px; }
-      .feed-body { padding: 10px 14px 14px; }
-      .feed-actions { padding: 2px 10px 12px; }
-      .people-search { padding: 12px; }
-      .people-row { grid-template-columns: 40px 1fr auto; gap: 10px; padding: 8px; }
+    .join-form { display: grid; gap: 8px; }
+    .join-form input {
+      width: 100%; min-width: 0;
+      height: 42px; padding: 0 12px;
+      background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--fd-r-in);
+      font: 400 14px var(--sans);
+    }
+    .join-form input:focus { outline: none; border-color: var(--text-soft); }
+    .join-done { margin: 0; font: 400 14px/1.5 var(--sans); color: var(--text); }
+
+    /* ===========================================================
+       Share a cook dialog
+       =========================================================== */
+    .share-dialog {
+      width: min(520px, calc(100vw - 32px));
+      max-height: calc(100dvh - 48px);
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--fd-r);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 24px 60px rgba(0,0,0,.22);
+    }
+    .share-dialog::backdrop { background: rgba(20, 17, 14, .45); }
+    .share-form { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
+    .share-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .share-top h2 { outline: none; margin: 0; font: 500 20px var(--serif); letter-spacing: -0.01em; }
+    .share-x {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: grid; place-items: center; color: var(--text-soft);
+    }
+    .share-x:hover { background: var(--bg-soft); color: var(--text); }
+    .share-main { padding: 18px 20px; overflow: auto; display: grid; gap: 18px; }
+    .share-field { display: grid; gap: 8px; }
+    .share-label { font: 500 14px var(--sans); color: var(--text); }
+    .share-label .soft { font-weight: 400; color: var(--text-soft); }
+    .share-results { display: grid; gap: 2px; }
+    .share-results:empty { display: none; }
+    .share-pick {
+      display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center;
+      padding: 6px; border-radius: var(--fd-r-in);
+      text-align: left; color: var(--text);
+    }
+    .share-pick:hover, .share-pick:focus-visible { background: var(--bg-soft); }
+    .share-pick-thumb { width: 40px; height: 40px; border-radius: 8px; background: var(--border) center / cover no-repeat; }
+    .share-pick-title { font: 500 14px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .share-pick-meta { font: 400 12px var(--sans); color: var(--text-soft); }
+    .share-chosen {
+      display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+      padding: 8px 8px 8px 8px;
+      border: 1px solid var(--border); border-radius: var(--fd-r-in);
+    }
+    .share-change { font: 400 13px var(--sans); color: var(--text-soft); text-decoration: underline; text-underline-offset: 3px; padding: 6px; }
+    .share-photo {
+      position: relative;
+      display: grid; place-items: center; gap: 6px;
+      height: 150px;
+      border: 1px dashed var(--border);
+      border-radius: var(--fd-r-in);
+      background: var(--bg) center / cover no-repeat;
+      color: var(--text-soft);
+      font: 400 14px var(--sans);
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .share-photo:hover { border-color: var(--text-soft); }
+    .share-photo.has-photo { border-style: solid; color: transparent; height: auto; aspect-ratio: 4 / 3; }
+    .share-photo.has-photo > * { visibility: hidden; }
+    .share-photo-inner { display: grid; justify-items: center; gap: 6px; }
+    .share-photo-clear {
+      position: absolute; top: 8px; right: 8px; visibility: visible !important;
+      height: 30px; padding: 0 10px; border-radius: 8px;
+      background: rgba(20,17,14,.6); color: #fff; font: 400 13px var(--sans);
+    }
+    .share-textarea {
+      width: 100%; min-height: 84px; resize: vertical;
+      padding: 10px 12px;
+      background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--fd-r-in);
+      font: 400 15px/1.5 var(--sans);
+    }
+    .share-textarea:focus { outline: none; border-color: var(--text-soft); }
+    .share-count { justify-self: end; font: 400 12px var(--sans); color: var(--text-soft); font-variant-numeric: tabular-nums; }
+    .share-foot {
+      display: flex; justify-content: flex-end; gap: 10px;
+      padding: 14px 20px 18px;
+      border-top: 1px solid var(--border);
     }
 
     /* ===========================================================
-       Cooking-club layout: feed + "Most cooked" rail
+       Responsive
        =========================================================== */
-    .app-container.feed-page { max-width: 1120px; }
-    .feed-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 620px) 340px;
-      gap: 40px;
-      justify-content: start;
-      align-items: start;
-    }
-    .feed-layout > * { min-width: 0; }
-    .feed-list, .feed-skeletons { max-width: none; margin: 0; }
-    .feed-rail {
-      position: sticky;
-      top: 100px;
-      display: grid;
-      gap: 16px;
-    }
-    .rail-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-    }
-    .rail-title {
-      margin: 0 0 12px;
-      font: 700 18px var(--serif);
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
-    .people-search.rail-card { margin: 0; }
-    .people-search .people-search-bar {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 100px;
-      padding: 2px 14px;
-    }
-
-    /* Most cooked */
-    .rail-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-    .rail-item {
-      display: grid;
-      grid-template-columns: 18px 52px 1fr;
-      align-items: center;
-      gap: 12px;
-      padding: 6px;
-      margin: 0 -6px;
-      border-radius: 14px;
-      transition: background .15s;
-    }
-    .rail-item:hover { background: var(--bg); }
-    .rail-rank { font: 700 15px var(--serif); color: var(--text-soft); text-align: center; }
-    .rail-thumb {
-      width: 52px; height: 52px; border-radius: 12px;
-      background: var(--border) center / cover no-repeat;
-    }
-    .rail-item-text { min-width: 0; display: grid; gap: 4px; }
-    .rail-item-title {
-      font: 600 14px/1.25 var(--sans); color: var(--text);
-      overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    }
-    .rail-item-meta { display: flex; align-items: center; gap: 8px; font: 500 12px var(--sans); color: var(--text-soft); }
-    .rail-faces { display: inline-flex; }
-    .rail-faces > * {
-      width: 20px; height: 20px; border-radius: 50%;
-      border: 2px solid var(--bg-soft);
-      margin-left: -6px;
-      object-fit: cover;
-      display: inline-grid; place-items: center;
-      background: var(--sage); color: var(--ink);
-      font: 700 8px var(--sans);
-    }
-    .rail-faces > :first-child { margin-left: 0; }
-
-    /* Share prompt */
-    .rail-cta {
-      background:
-        radial-gradient(120% 120% at 100% 0%, var(--ochre-soft) 0%, transparent 60%),
-        var(--bg-soft);
-    }
-    .rail-cta-emoji { font-size: 26px; line-height: 1; display: block; margin-bottom: 10px; }
-    .rail-cta p { margin: 0 0 14px; font: 400 14px/1.5 var(--sans); color: var(--text-soft); }
-    .rail-cta strong { color: var(--text); }
-    .rail-cta-btn { width: 100%; }
-
-    /* Cards: photo-led, recipe-first */
-    .feed-card { background: var(--surface); }
-    .feed-photo {
-      position: relative;
-      aspect-ratio: 5 / 4;
-    }
-    .feed-photo::after {
-      content: "";
-      position: absolute; inset: 0 0 auto 0; height: 45%;
-      background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0));
-      pointer-events: none;
-    }
-    .feed-byline {
-      display: inline-flex; align-items: center; gap: 10px;
-      min-width: 0;
-    }
-    .feed-photo .feed-byline {
-      position: absolute; top: 14px; left: 14px; z-index: 1;
-      padding: 5px 14px 5px 5px;
-      border-radius: 100px;
-      background: rgba(20, 17, 14, 0.45);
-      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,.18);
-    }
-    .feed-byline .avatar-md { width: 36px; height: 36px; font-size: 13px; }
-    .feed-byline .name { display: block; font: 700 14px var(--sans); color: var(--text); }
-    .feed-byline .meta { display: block; font: 400 12px var(--sans); color: var(--text-soft); margin-top: 1px; }
-    .feed-photo .feed-byline .name { color: #fff; }
-    .feed-photo .feed-byline .meta { color: rgba(255,255,255,.8); }
-
-    .feed-caption {
-      margin: 0;
-      padding: 18px 20px 4px;
-    }
-    .feed-caption p {
-      margin: 0;
-      font: 500 italic 19px/1.4 var(--serif);
-      color: var(--text);
-    }
-    .feed-caption footer { margin-top: 6px; font: 600 13px var(--sans); color: var(--text-soft); }
-
-    .feed-recipe {
-      display: flex; align-items: center; gap: 12px;
-      margin: 14px 16px 4px;
-      padding: 10px;
-      border-radius: 16px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-    }
-    .feed-recipe-thumb {
-      flex: none; width: 56px; height: 56px; border-radius: 12px;
-      background: var(--border) center / cover no-repeat;
-    }
-    .feed-recipe-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
-    .feed-recipe-label { font: 700 10px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--green-dark); }
-    [data-theme="dark"] .feed-recipe-label { color: var(--green); }
-    .feed-recipe-title { font: 700 15px/1.25 var(--sans); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .feed-recipe-meta { font: 500 12px var(--sans); color: var(--text-soft); }
-    .feed-cook-btn {
-      flex: none;
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 11px 16px;
-      border-radius: 100px;
-      background: var(--text);
-      color: var(--bg);
-      font: 700 13px var(--sans);
-      transition: transform .15s var(--easing), background .15s;
-    }
-    .feed-cook-btn:hover { transform: translateX(2px); }
-    .feed-actions { align-items: center; padding: 8px 12px 14px; }
-
     @media (max-width: 1000px) {
-      .feed-layout { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 620px; margin: 0 auto; }
-      /* phones: Most cooked strip → feed → share prompt → find cooks */
-      .feed-rail { display: contents; }
-      .rail-trending { order: 1; margin-bottom: 18px; }
-      .feed-main { order: 2; }
-      .rail-cta { order: 3; margin-top: 22px; }
-      .people-search.rail-card { order: 4; margin-top: 12px; }
-      /* on phones, "Most cooked" becomes a swipeable strip */
-      .rail-trending { padding: 14px 0 12px; }
-      .rail-trending .rail-title { padding: 0 16px; font-size: 16px; margin-bottom: 8px; }
-      .rail-list { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 4px; scrollbar-width: none; scroll-snap-type: x mandatory; }
-      .rail-list::-webkit-scrollbar { display: none; }
-      .rail-list li { flex: 0 0 240px; scroll-snap-align: start; }
-      .rail-item { margin: 0; background: var(--bg); border: 1px solid var(--border); }
-      .rail-cta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; }
-      .rail-cta-emoji { grid-row: span 2; margin: 0; }
-      .rail-cta .rail-title { margin: 0; font-size: 16px; }
-      .rail-cta p { grid-column: 2; margin: 0; font-size: 13px; }
-      .rail-cta-btn { grid-column: 1 / -1; margin-top: 10px; }
+      .feed-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .feed-rail { position: static; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+      .ca-body { padding: 26px 26px; }
+      .ca-title { font-size: 30px; }
+    }
+    @media (max-width: 760px) {
+      .ca { grid-template-columns: minmax(0, 1fr); }
+      .ca-photo { min-height: 0; aspect-ratio: 16 / 10; }
+      .ca-body { padding: 20px 18px 18px; }
+      .ca-title { font-size: 27px; }
+      .ca-text { margin-bottom: 16px; }
+      .ca-meta { margin-bottom: 16px; }
+      .ca-actions > * { flex: 1; }
+      .ca-shot { width: 56px; height: 56px; }
     }
     @media (max-width: 640px) {
-      .feed-caption { padding: 14px 16px 2px; }
-      .feed-caption p { font-size: 17px; }
-      .feed-recipe { margin: 12px 12px 2px; flex-wrap: wrap; }
-      .feed-cook-btn { width: 100%; justify-content: center; }
+      .fd-head { align-items: flex-start; flex-direction: column; gap: 16px; margin-bottom: 22px; }
+      .fd-head .fd-btn { width: 100%; }
+      .ca { margin-bottom: 28px; }
+      .feed-list { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .fc-photo { aspect-ratio: 4 / 3; }
+      .feed-bar { flex-wrap: wrap; }
+      .feed-tabs { width: 100%; }
+      .feed-tab { flex: 1; }
+      .feed-count { display: none; }
+      .fd-empty { padding: 28px 20px; }
+      .share-dialog {
+        width: 100vw; max-width: none; max-height: 92dvh;
+        margin: auto 0 0; border-radius: var(--fd-r) var(--fd-r) 0 0;
+        border-bottom: 0;
+      }
+      .share-form { max-height: 92dvh; }
+      .share-foot .fd-btn { flex: 1; }
     }
   </style>
 </head>
@@ -375,392 +451,739 @@
   <div class="nav-wrap" id="navWrap"><div id="appNav"></div></div>
 
   <main class="app-container feed-page">
-    <h1 class="page-title">Feed</h1>
-    <p class="page-sub">What people are cooking right now. See something you like? Cook it tonight.</p>
+    <header class="fd-head">
+      <div>
+        <h1 class="page-title">Feed</h1>
+        <p class="page-sub">Photos of Recipy recipes, cooked at home by the people who use them.</p>
+      </div>
+      <button class="fd-btn" id="shareOpen" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Share a cook
+      </button>
+    </header>
+
+    <section class="ca" id="cookAlong" aria-labelledby="caTitle" hidden></section>
 
     <div class="feed-layout">
-    <div class="feed-main">
-    <div class="feed-tabs" role="tablist" aria-label="Feed scope">
-      <button class="feed-tab is-active" role="tab" aria-selected="true"  data-scope="following">Following</button>
-      <button class="feed-tab"           role="tab" aria-selected="false" data-scope="everyone">Everyone</button>
-    </div>
+      <div class="feed-main">
+        <div class="feed-bar">
+          <div class="feed-tabs" role="tablist" aria-label="Whose cooks to show">
+            <button class="feed-tab" role="tab" aria-selected="false" data-scope="following">Following</button>
+            <button class="feed-tab is-active" role="tab" aria-selected="true" data-scope="everyone">Everyone</button>
+          </div>
+          <span class="feed-count" id="feedCount"></span>
+        </div>
 
-    <div class="feed-new-banner" id="newBanner"><button id="newBannerBtn">↑ New posts — tap to load</button></div>
-    <div id="feedRoot"><div class="empty-state"><span class="spinner"></span></div></div>
-    </div>
-
-    <aside class="feed-rail" aria-label="Cooking on Recipy">
-    <section class="rail-card rail-trending" id="railTrending" hidden>
-      <h2 class="rail-title">Most cooked on Recipy</h2>
-      <ol class="rail-list" id="railTrendingList"></ol>
-    </section>
-
-    <section class="rail-card rail-cta">
-      <span class="rail-cta-emoji" aria-hidden="true">🍳</span>
-      <h2 class="rail-title">Cooked something good?</h2>
-      <p>Pick a recipe, cook it in Cook Mode, then tap <strong>Share to Feed</strong> at the end. Your photo shows up here for everyone to try.</p>
-      <a class="btn btn-primary rail-cta-btn" href="index.html#fridge">Find tonight's recipe</a>
-    </section>
-
-    <section class="people-search rail-card" aria-label="Find people">
-      <h2 class="rail-title">Find cooks</h2>
-      <div class="people-search-bar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input id="peopleSearchInput" type="text" placeholder="Username or name" aria-label="Find people on Recipy" autocomplete="off" />
+        <div class="feed-new-banner" id="newBanner"><button class="fd-btn" id="newBannerBtn" type="button">Show new posts</button></div>
+        <div id="feedRoot"></div>
+        <div class="feed-more" id="feedMore" hidden><button class="fd-btn-quiet" id="feedMoreBtn" type="button">Show more</button></div>
       </div>
-      <div class="people-results" id="peopleResults"></div>
-    </section>
-    </aside>
+
+      <aside class="feed-rail" aria-label="Cooks and recipes">
+        <section class="rail-card" id="joinCard" hidden>
+          <h2 class="rail-title">Share your own cooks</h2>
+          <p class="rail-sub">A free account lets you post photos, follow cooks and save recipes. Just your email, no password.</p>
+          <form class="join-form" id="joinForm">
+            <input type="email" id="joinEmail" placeholder="you@example.com" aria-label="Email address" autocomplete="email" required />
+            <button class="fd-btn" type="submit">Sign up</button>
+          </form>
+        </section>
+
+        <section class="rail-card" aria-labelledby="peopleTitle">
+          <h2 class="rail-title" id="peopleTitle">Find cooks</h2>
+          <p class="rail-sub">Follow people and their cooks fill your Following tab.</p>
+          <div class="people-search-bar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input id="peopleSearchInput" type="search" placeholder="Search by name" aria-label="Find people on Recipy" autocomplete="off" />
+          </div>
+          <p class="people-label" id="peopleLabel" hidden>Cooking lately</p>
+          <div class="people-list" id="peopleResults"></div>
+        </section>
+
+        <section class="rail-card" id="railTrending" hidden>
+          <h2 class="rail-title">Most cooked this month</h2>
+          <ol class="rail-list" id="railTrendingList"></ol>
+        </section>
+      </aside>
     </div>
   </main>
+
+  <dialog class="share-dialog" id="shareDialog" aria-labelledby="shareTitle">
+    <form class="share-form" id="shareForm" method="dialog">
+      <div class="share-top">
+        <h2 id="shareTitle" tabindex="-1" autofocus>Share a cook</h2>
+        <button class="share-x" type="button" id="shareClose" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="share-main">
+        <div class="share-field">
+          <span class="share-label" id="sharePickLabel">What did you cook?</span>
+          <div id="shareChosen"></div>
+          <div class="people-search-bar" id="shareSearchWrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input id="shareSearch" type="search" placeholder="Search recipes" aria-labelledby="sharePickLabel" autocomplete="off" />
+          </div>
+          <div class="share-results" id="shareResults"></div>
+        </div>
+
+        <div class="share-field">
+          <span class="share-label">Photo <span class="soft">(the feed is better with one)</span></span>
+          <label class="share-photo" id="sharePhoto">
+            <input type="file" id="sharePhotoFile" accept="image/*" hidden />
+            <span class="share-photo-inner">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg>
+              Add a photo
+            </span>
+            <button class="share-photo-clear" type="button" id="sharePhotoClear" hidden>Remove</button>
+          </label>
+        </div>
+
+        <div class="share-field">
+          <label class="share-label" for="shareCaption">How did it go? <span class="soft">(optional)</span></label>
+          <textarea class="share-textarea" id="shareCaption" maxlength="280" placeholder="Doubled the garlic, no regrets"></textarea>
+          <span class="share-count" id="shareCount">0 / 280</span>
+        </div>
+      </div>
+      <div class="share-foot">
+        <button class="fd-btn-quiet" type="button" id="shareCancel">Cancel</button>
+        <button class="fd-btn" type="submit" id="shareSubmit" disabled>Share</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="config.js"></script>
   <script src="supabase-client.js"></script>
   <script src="app-shell.js?v=week"></script>
+  <script src="cook-along.js"></script>
   <script>
     const $ = (s, r=document) => r.querySelector(s);
     const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
-    let scope = "following";
+    const PAGE = 20;
+    const DAY = 86400000;
+    const CA = window.RecipyCookAlong.current();
+    const DIFFICULTY = { 1: "Easy", 2: "Intermediate", 3: "Advanced" };
+
+    let scope = "everyone";
     let viewer = null;
+    let followSet = new Set();
     let unsubRealtime = null;
     let newCount = 0;
+    let lastCursor = null;
+    let loadedPosts = [];
+    let recipesCache = null;
+    let caRecipe = null;
 
+    const configured = () => !!(window.RECIPY && window.RECIPY.configured);
+
+    /* ---------- helpers ---------- */
     function escapeHtml(s) {
-      return String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+      return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
     }
     function timeAgo(iso) {
       const d = new Date(iso);
       const sec = (Date.now() - d.getTime()) / 1000;
       if (sec < 60)     return "just now";
-      if (sec < 3600)   return Math.floor(sec / 60) + "m";
-      if (sec < 86400)  return Math.floor(sec / 3600) + "h";
-      if (sec < 604800) return Math.floor(sec / 86400) + "d";
-      return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      if (sec < 3600)   return Math.floor(sec / 60) + "m ago";
+      if (sec < 86400)  return Math.floor(sec / 3600) + "h ago";
+      if (sec < 604800) { const n = Math.floor(sec / 86400); return n === 1 ? "yesterday" : n + " days ago"; }
+      const opts = { day: "numeric", month: "short" };
+      if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+      return d.toLocaleDateString("en-GB", opts);
     }
     function initialsFrom(p) {
-      const name = p?.display_name || p?.username || "U";
+      const name = p?.display_name || p?.username || "?";
       return name.trim().split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase();
     }
-
-    function renderFeed(posts) {
-      const root = $("#feedRoot");
-      if (!posts.length) {
-        $("#railTrending").hidden = true;
-        if (scope === "following" && viewer) {
-          root.innerHTML = `<div class="empty-state"><h3>Your feed is quiet.</h3><p>Follow some cooks from <a href="index.html">recipe pages</a> to see their posts here, or switch to <strong>Everyone</strong>.</p></div>`;
-        } else if (!viewer) {
-          root.innerHTML = `<div class="empty-state"><h3>Sign in to follow people.</h3><p>Then your feed fills up with whatever they're cooking.</p></div>`;
-        } else {
-          root.innerHTML = `<div class="empty-state"><h3>No posts yet.</h3><p>Be the first — finish a recipe in cook mode and tap "Share to Feed".</p></div>`;
-        }
-        return;
-      }
-      root.innerHTML = `<div class="feed-list tab-fade-in">${posts.map(renderCard).join("")}</div>`;
-      renderTrending(posts);
-      $$(".feed-like").forEach(el => el.addEventListener("click", onLike));
+    function avatar(p, cls = "fd-av") {
+      return p && p.avatar_url
+        ? `<img class="${cls}" src="${escapeHtml(p.avatar_url)}" alt="" loading="lazy" />`
+        : `<span class="${cls}" aria-hidden="true">${escapeHtml(initialsFrom(p))}</span>`;
     }
-
-    const DIFFICULTY = { 1: "Easy", 2: "Intermediate", 3: "Advanced" };
+    function nameOf(p) { return (p && (p.display_name || p.username)) || "Someone"; }
     function photoUrl(u, w) {
       if (!u) return "";
       return /unsplash\.com/.test(u) ? `${u}${u.includes("?") ? "&" : "?"}auto=format&fit=crop&w=${w}&q=78` : u;
     }
+    function recipeHref(r) { return r ? `recipe.html?slug=${encodeURIComponent(r.slug)}` : "#"; }
+    function cleanTitle(t) { return String(t || "").replace(/\s*\(changes needed\)\s*/i, "").trim(); }
+    async function getRecipes() {
+      if (recipesCache) return recipesCache;
+      try { recipesCache = await window.RECIPY.recipes.getAll(); } catch { recipesCache = []; }
+      return recipesCache;
+    }
+    const icons = {
+      heart: (filled) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>`,
+      chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`,
+    };
 
-    function renderCard(p) {
-      const photo = p.photoUrl || (p.recipe && p.recipe.photo_url) || "";
-      const author = p.author || { username: "someone", display_name: "Someone" };
-      const authorName = author.display_name || author.username || "Someone";
-      const firstName = authorName.split(/\s+/)[0];
-      const profileHref = `profile.html?u=${encodeURIComponent(author.username || "")}`;
-      const r = p.recipe;
-      const recipeHref  = r ? `recipe.html?slug=${encodeURIComponent(r.slug)}` : "#";
-      const avatarBlock = author.avatar_url
-        ? `<img class="avatar-md" style="object-fit:cover" src="${escapeHtml(author.avatar_url)}" alt="" />`
-        : `<span class="avatar-md">${escapeHtml(initialsFrom(author))}</span>`;
-      const byline = `
-        <a class="feed-byline" href="${profileHref}">
-          ${avatarBlock}
-          <span><span class="name">${escapeHtml(authorName)}</span><span class="meta">cooked this · ${timeAgo(p.createdAt)}</span></span>
-        </a>`;
-      const meta = r ? [r.time ? `${r.time} min` : "", DIFFICULTY[r.difficulty] || ""].filter(Boolean).join(" · ") : "";
-      const thumb = r && r.photo_url ? `<span class="feed-recipe-thumb" style="background-image:url(${escapeHtml(photoUrl(r.photo_url, 200))})" aria-hidden="true"></span>` : "";
-
-      return `
-        <article class="feed-card${photo ? "" : " no-photo"}" data-id="${escapeHtml(p.id)}">
-          ${photo
-            ? `<div class="feed-photo" role="img" aria-label="${escapeHtml(r ? `${authorName}'s ${r.title}` : `Photo from ${authorName}`)}" style="background-image:url(${escapeHtml(photoUrl(photo, 1000))})">${byline}</div>`
-            : `<header class="feed-head">${byline}</header>`}
-          ${p.caption ? `<blockquote class="feed-caption"><p>${escapeHtml(p.caption)}</p><footer>— ${escapeHtml(firstName)}</footer></blockquote>` : ""}
-          <div class="feed-recipe">
-            ${thumb}
-            <a class="feed-recipe-text" href="${recipeHref}">
-              <span class="feed-recipe-label">The recipe</span>
-              <span class="feed-recipe-title">${r ? escapeHtml(r.title) : "A recipe"}</span>
-              ${meta ? `<span class="feed-recipe-meta">${escapeHtml(meta)}</span>` : ""}
-            </a>
-            ${r ? `<a class="feed-cook-btn" href="${recipeHref}#timing">Cook it tonight<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>` : ""}
-          </div>
-          <div class="feed-actions">
-            <button class="feed-action feed-like ${p.likedByMe ? 'is-liked' : ''}" data-id="${escapeHtml(p.id)}" type="button" aria-label="${p.likedByMe ? 'Unlike this post' : 'Like this post'}" aria-pressed="${p.likedByMe ? 'true' : 'false'}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="${p.likedByMe ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-              <span class="likeCount">${p.likes}</span>
-            </button>
-            ${r ? `<a class="feed-action" href="${recipeHref}">See the recipe</a>` : ""}
-          </div>
-        </article>
-      `;
+    /* ---------- sign-up prompts ---------- */
+    function askToJoin(source, sub) {
+      window.AppShell.openAuthModal("signup", { source, sub });
     }
 
-    /* "Most cooked" rail: which recipes people in this view are actually making */
-    function renderTrending(posts) {
-      const box = $("#railTrending");
-      const byRecipe = new Map();
-      posts.forEach(p => {
-        if (!p.recipe) return;
-        const k = p.recipe.slug;
-        if (!byRecipe.has(k)) byRecipe.set(k, { recipe: p.recipe, cooks: new Map(), count: 0, latest: p.createdAt });
-        const e = byRecipe.get(k);
-        e.count++;
-        if (p.author) e.cooks.set(p.author.id || p.author.username, p.author);
-        if (p.createdAt > e.latest) e.latest = p.createdAt;
-      });
-      const list = [...byRecipe.values()].sort((a, b) => (b.count - a.count) || (a.latest < b.latest ? 1 : -1)).slice(0, 5);
-      if (!list.length) { box.hidden = true; return; }
+    /* ===========================================================
+       Weekly cook-along
+       =========================================================== */
+    function weekLabel(d) { return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); }
+    function endsLabel() {
+      if (CA.daysLeft <= 0) return "last day today";
+      if (CA.daysLeft === 1) return "ends tomorrow";
+      return `ends Sunday`;
+    }
+
+    async function loadCookAlong() {
+      const box = $("#cookAlong");
+      if (!configured()) { box.hidden = true; return; }
+      const recipes = await getRecipes();
+      caRecipe = recipes.find(r => r.slug === CA.slug) || null;
+      if (!caRecipe) { box.hidden = true; return; }
+      let posts = [];
+      try { posts = await window.RECIPY.posts.feed({ scope: "everyone", recipeId: caRecipe.id, since: CA.sinceISO, limit: 24 }); } catch {}
+      renderCookAlong(posts);
+    }
+
+    function renderCookAlong(posts) {
+      const box = $("#cookAlong");
+      const r = caRecipe;
+      const href = recipeHref(r);
+      const cooks = new Map();
+      posts.forEach(p => { if (p.author) cooks.set(p.author.id, p.author); });
+      const faces = [...cooks.values()].slice(0, 4);
+      const youCooked = viewer && posts.some(p => p.userId === viewer.id);
+      const n = posts.length;
+      const countLine = n
+        ? `<span class="ca-faces">${faces.map(a => avatar(a)).join("")}</span><span>${n} ${n === 1 ? "cook" : "cooks"} so far</span><span class="soft">· ${endsLabel()}</span>`
+        : `<span>No one's shared it yet this week.</span><span class="soft">Be the first · ${endsLabel()}</span>`;
+      const shots = posts.filter(p => p.photoUrl).slice(0, 7);
+      const strip = shots.map(p => `
+          <a class="ca-shot" href="profile.html?u=${encodeURIComponent(p.author?.username || "")}" style="background-image:url('${escapeHtml(photoUrl(p.photoUrl, 300))}')" aria-label="${escapeHtml(nameOf(p.author))}'s cook">${avatar(p.author)}</a>`).join("")
+        + (shots.length && !youCooked ? `<button class="ca-shot ca-shot-you" type="button" data-share="${escapeHtml(r.slug)}" aria-label="Add your photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>` : "");
+
+      box.innerHTML = `
+        <a class="ca-photo" href="${href}" style="background-image:url('${escapeHtml(photoUrl(r.photo, 1100))}')" aria-label="${escapeHtml(cleanTitle(r.title))}"></a>
+        <div class="ca-body">
+          <p class="ca-kicker"><span class="ca-dot" aria-hidden="true"></span>Cook along · week of ${weekLabel(CA.weekOf)}</p>
+          <h2 class="ca-title" id="caTitle"><a href="${href}">${escapeHtml(cleanTitle(r.title))}</a></h2>
+          <p class="ca-text">One recipe a week, everyone cooking it. Make it any night before Sunday, share a photo, and it joins the others here.${r.time ? ` Takes about ${r.time} minutes.` : ""}</p>
+          <div class="ca-meta">${countLine}</div>
+          <div class="ca-strip">${strip}</div>
+          <div class="ca-actions">
+            <a class="fd-btn" href="${href}">Cook it</a>
+            <button class="fd-btn-quiet" type="button" data-share="${escapeHtml(r.slug)}">${youCooked ? "Share another photo" : "Share your cook"}</button>
+          </div>
+        </div>`;
       box.hidden = false;
-      $("#railTrendingList").innerHTML = list.map((e, i) => {
-        const cooks = [...e.cooks.values()].slice(0, 3);
-        const href = `recipe.html?slug=${encodeURIComponent(e.recipe.slug)}`;
+    }
+
+    /* ===========================================================
+       Feed
+       =========================================================== */
+    function renderCard(p) {
+      const r = p.recipe;
+      const photo = p.photoUrl || (r && r.photo_url) || "";
+      const author = p.author || { username: "", display_name: "Someone" };
+      const href = recipeHref(r);
+      const profileHref = `profile.html?u=${encodeURIComponent(author.username || "")}`;
+      const meta = r ? [r.time ? `${r.time} min` : "", DIFFICULTY[r.difficulty] || ""].filter(Boolean).join(" · ") : "";
+      const isCA = r && caRecipe && r.id === caRecipe.id && p.createdAt >= CA.sinceISO;
+      return `
+        <article class="fc" data-id="${escapeHtml(p.id)}">
+          ${photo ? `<a class="fc-photo" href="${href}" style="background-image:url('${escapeHtml(photoUrl(photo, 800))}')" aria-label="${escapeHtml(nameOf(author))}'s ${escapeHtml(cleanTitle(r?.title) || "cook")}"></a>` : ""}
+          <div class="fc-body">
+            <div class="fc-by">
+              <a class="fc-by-link" href="${profileHref}">${avatar(author)}<span class="fc-name">${escapeHtml(nameOf(author))}</span></a>
+              <span class="fc-date">${timeAgo(p.createdAt)}</span>
+              <button class="fc-like${p.likedByMe ? " is-liked" : ""}" type="button" data-id="${escapeHtml(p.id)}" aria-pressed="${p.likedByMe ? "true" : "false"}" aria-label="${p.likedByMe ? "Unlike" : "Like"} this cook">
+                ${icons.heart(p.likedByMe)}<span class="likeCount">${p.likes || ""}</span>
+              </button>
+            </div>
+            ${p.caption ? `<p class="fc-cap">${escapeHtml(p.caption)}</p>` : ""}
+            ${isCA ? `<span class="fc-tag"><span class="ca-dot" aria-hidden="true"></span>This week's cook along</span>` : ""}
+            <div class="fc-spacer"></div>
+            ${r ? `<a class="fc-recipe" href="${href}">
+              <span class="fc-recipe-title">${escapeHtml(cleanTitle(r.title))}</span>
+              ${icons.chevron}
+              ${meta ? `<span class="fc-recipe-meta">${escapeHtml(meta)}</span>` : ""}
+            </a>` : `<div style="height:14px"></div>`}
+          </div>
+        </article>`;
+    }
+
+    function renderSkeletons() {
+      $("#feedRoot").innerHTML = `<div class="feed-list" aria-hidden="true">${Array.from({ length: 4 }, () => `
+        <div class="fc-skel"><div class="skeleton skeleton-img"></div><div style="padding:14px 16px"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></div></div>`).join("")}</div>`;
+      $("#feedMore").hidden = true;
+      $("#feedCount").textContent = "";
+    }
+
+    function peopleRowsHtml(list) {
+      return list.map(p => {
+        const isSelf = viewer && p.id === viewer.id;
+        const following = followSet.has(p.id);
+        const sub = p._count ? `${p._count} ${p._count === 1 ? "cook" : "cooks"} shared` : (p.username ? `@${p.username}` : "");
+        const btn = isSelf
+          ? `<span class="people-row-sub">You</span>`
+          : `<button class="people-follow-btn${following ? " is-following" : ""}" data-id="${escapeHtml(p.id)}" type="button">${following ? "Following" : "Follow"}</button>`;
         return `
-          <li>
-            <a class="rail-item" href="${href}">
-              <span class="rail-rank">${i + 1}</span>
-              <span class="rail-thumb" style="background-image:url(${escapeHtml(photoUrl(e.recipe.photo_url, 160))})" aria-hidden="true"></span>
-              <span class="rail-item-text">
-                <span class="rail-item-title">${escapeHtml(e.recipe.title)}</span>
-                <span class="rail-item-meta">
-                  <span class="rail-faces" aria-hidden="true">${cooks.map(c => c.avatar_url
-                    ? `<img src="${escapeHtml(c.avatar_url)}" alt="">`
-                    : `<span>${escapeHtml(initialsFrom(c))}</span>`).join("")}</span>
-                  Cooked ${e.count}×${e.recipe.time ? ` · ${e.recipe.time} min` : ""}
-                </span>
-              </span>
-            </a>
-          </li>`;
+          <div class="people-row" data-username="${escapeHtml(p.username || "")}">
+            ${avatar(p)}
+            <div style="min-width:0"><div class="people-row-name">${escapeHtml(nameOf(p))}</div>${sub ? `<div class="people-row-sub">${escapeHtml(sub)}</div>` : ""}</div>
+            <div>${btn}</div>
+          </div>`;
       }).join("");
     }
 
-    async function onLike(e) {
-      const btn = e.currentTarget;
-      if (!viewer) { window.AppShell.openAuthModal(); return; }
-      btn.disabled = true;
-      try {
-        const liked = await window.RECIPY.posts.likeToggle(btn.dataset.id);
-        btn.classList.toggle("is-liked", liked);
-        btn.setAttribute("aria-pressed", liked ? "true" : "false");
-        btn.setAttribute("aria-label", liked ? "Unlike this post" : "Like this post");
-        btn.classList.remove("like-pop");
-        void btn.offsetWidth;
-        btn.classList.add("like-pop");
-        const svg = btn.querySelector("svg");
-        if (svg) svg.setAttribute("fill", liked ? "currentColor" : "none");
-        const countEl = btn.querySelector(".likeCount");
-        countEl.textContent = parseInt(countEl.textContent || "0", 10) + (liked ? 1 : -1);
-      } catch (err) {
-        window.AppShell.toast(err.message || "Couldn't like — try again");
-      } finally {
-        btn.disabled = false;
+    function bindPeopleRows(root) {
+      $$(".people-row", root).forEach(row => row.addEventListener("click", (e) => {
+        if (e.target.closest(".people-follow-btn")) return;
+        if (row.dataset.username) location.href = `profile.html?u=${encodeURIComponent(row.dataset.username)}`;
+      }));
+      $$(".people-follow-btn[data-id]", root).forEach(btn => btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!viewer) { askToJoin("feed-follow", "Create a free account to follow cooks. Their posts fill your Following tab."); return; }
+        btn.disabled = true;
+        try {
+          const now = await window.RECIPY.follows.toggle(btn.dataset.id);
+          if (now) followSet.add(btn.dataset.id); else followSet.delete(btn.dataset.id);
+          $$(`.people-follow-btn[data-id="${CSS.escape(btn.dataset.id)}"]`).forEach(b => {
+            b.textContent = now ? "Following" : "Follow";
+            b.classList.toggle("is-following", now);
+          });
+        } catch (err) {
+          window.AppShell.toast(err.message || "Couldn't update that, try again");
+        } finally { btn.disabled = false; }
+      }));
+    }
+
+    function renderEmpty() {
+      const root = $("#feedRoot");
+      $("#feedMore").hidden = true;
+      $("#feedCount").textContent = "";
+      if (scope === "following" && !viewer) {
+        root.innerHTML = `
+          <div class="fd-empty">
+            <h3>Follow cooks whose food you like</h3>
+            <p>With a free account, everything the people you follow cook shows up here. It takes one email, no password.</p>
+            <div class="ca-actions">
+              <button class="fd-btn" type="button" data-join="feed-following">Create a free account</button>
+              <button class="fd-btn-quiet" type="button" data-tab="everyone">See everyone's cooks</button>
+            </div>
+          </div>`;
+      } else if (scope === "following") {
+        root.innerHTML = `
+          <div class="fd-empty">
+            <h3>Your Following tab is empty</h3>
+            <p>Follow a few cooks and their posts land here. These people have been cooking lately:</p>
+            <div class="people-list" id="emptyPeople"></div>
+            <div class="ca-actions"><button class="fd-btn-quiet" type="button" data-tab="everyone">See everyone's cooks</button></div>
+          </div>`;
+        suggestedCooks().then(list => {
+          const el = $("#emptyPeople");
+          if (!el) return;
+          el.innerHTML = peopleRowsHtml(list.slice(0, 4));
+          bindPeopleRows(el);
+        });
+      } else {
+        root.innerHTML = `
+          <div class="fd-empty">
+            <h3>No cooks shared yet</h3>
+            <p>Cook something from Recipy and share a photo. Yours will be the first one here.</p>
+            <div class="ca-actions"><button class="fd-btn" type="button" data-share="">Share a cook</button></div>
+          </div>`;
       }
     }
 
-    function renderFeedSkeletons() {
-      $("#feedRoot").innerHTML = `<div class="feed-skeletons" aria-hidden="true">${Array.from({ length: 3 }, () => `
-        <div class="skeleton-card">
-          <div class="skeleton skeleton-img"></div>
-          <div class="skeleton skeleton-line"></div>
-          <div class="skeleton skeleton-line short"></div>
-        </div>
-      `).join("")}</div>`;
+    function appendPosts(posts, replace) {
+      const root = $("#feedRoot");
+      if (replace) root.innerHTML = `<div class="feed-list" id="feedList"></div>`;
+      $("#feedList").insertAdjacentHTML("beforeend", posts.map(renderCard).join(""));
+      $$(".fc-like:not([data-bound])").forEach(el => { el.dataset.bound = "1"; el.addEventListener("click", onLike); });
+      lastCursor = posts.length ? posts[posts.length - 1].createdAt : lastCursor;
+      $("#feedMore").hidden = posts.length < PAGE;
+      const n = loadedPosts.length;
+      $("#feedCount").textContent = n ? `${n}${posts.length < PAGE ? "" : "+"} ${n === 1 ? "cook" : "cooks"}` : "";
     }
+
     async function loadFeed() {
-      renderFeedSkeletons();
-      if (!window.RECIPY || !window.RECIPY.configured) {
-        $("#feedRoot").innerHTML = `<div class="empty-state"><h3>Feed needs Supabase.</h3><p>Set up your project in <code>config.js</code>.</p></div>`;
+      if (!configured()) {
+        $("#feedRoot").innerHTML = `<div class="fd-empty"><h3>The feed isn't switched on</h3><p>Add your Supabase project to <code>config.js</code>.</p></div>`;
         return;
       }
+      if (scope === "following" && !viewer) { renderEmpty(); return; }
+      renderSkeletons();
       try {
-        const posts = await window.RECIPY.posts.feed({ scope });
-        renderFeed(posts);
+        const posts = await window.RECIPY.posts.feed({ scope, limit: PAGE });
+        loadedPosts = posts;
+        lastCursor = null;
+        if (!posts.length) { renderEmpty(); return; }
+        appendPosts(posts, true);
       } catch (err) {
         $("#feedRoot").innerHTML = `
-          <div class="empty-state feed-error">
-            <h3>Couldn't load the feed.</h3>
-            <p>${escapeHtml(err.message || "Something went wrong — check your connection.")}</p>
-            <button class="btn btn-primary" id="feedRetryBtn" type="button">Try again</button>
+          <div class="fd-empty">
+            <h3>Couldn't load the feed</h3>
+            <p>${escapeHtml(err.message || "Check your connection and try again.")}</p>
+            <button class="fd-btn" id="feedRetryBtn" type="button">Try again</button>
           </div>`;
         $("#feedRetryBtn").addEventListener("click", loadFeed);
       }
     }
 
+    async function loadMore() {
+      const btn = $("#feedMoreBtn");
+      btn.disabled = true; btn.textContent = "Loading…";
+      try {
+        const more = await window.RECIPY.posts.feed({ scope, limit: PAGE, before: lastCursor });
+        loadedPosts = loadedPosts.concat(more);
+        appendPosts(more, false);
+      } catch (err) {
+        window.AppShell.toast("Couldn't load more, try again");
+      } finally { btn.disabled = false; btn.textContent = "Show more"; }
+    }
+
+    async function onLike(e) {
+      const btn = e.currentTarget;
+      if (!viewer) { askToJoin("feed-like", "Create a free account to like cooks and follow the people behind them."); return; }
+      btn.disabled = true;
+      try {
+        const liked = await window.RECIPY.posts.likeToggle(btn.dataset.id);
+        btn.classList.toggle("is-liked", liked);
+        btn.setAttribute("aria-pressed", liked ? "true" : "false");
+        btn.setAttribute("aria-label", `${liked ? "Unlike" : "Like"} this cook`);
+        const svg = btn.querySelector("svg");
+        if (svg) svg.setAttribute("fill", liked ? "currentColor" : "none");
+        btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
+        const c = btn.querySelector(".likeCount");
+        const next = (parseInt(c.textContent || "0", 10) || 0) + (liked ? 1 : -1);
+        c.textContent = next > 0 ? next : "";
+      } catch (err) {
+        window.AppShell.toast(err.message || "Couldn't like that, try again");
+      } finally { btn.disabled = false; }
+    }
+
+    /* ---------- realtime: only count posts this tab would show ---------- */
     function setupRealtime() {
       if (unsubRealtime) unsubRealtime();
       newCount = 0;
       $("#newBanner").classList.remove("show");
-      unsubRealtime = window.RECIPY.posts.subscribe((newPost) => {
-        // Only badge if it would belong in this scope view; cheap heuristic
+      unsubRealtime = window.RECIPY.posts.subscribe((post) => {
+        if (viewer && post.user_id === viewer.id) return;   // your own: already shown
+        if (caRecipe && post.recipe_id === caRecipe.id) loadCookAlong();
+        if (scope === "following" && !followSet.has(post.user_id)) return;
         newCount += 1;
-        const btn = $("#newBannerBtn");
-        btn.textContent = `↑ ${newCount} new post${newCount === 1 ? "" : "s"} — tap to load`;
+        $("#newBannerBtn").textContent = `Show ${newCount} new ${newCount === 1 ? "cook" : "cooks"}`;
         $("#newBanner").classList.add("show");
       });
     }
 
+    function setTab(next) {
+      scope = next;
+      $$(".feed-tab").forEach(b => {
+        const on = b.dataset.scope === next;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      newCount = 0;
+      $("#newBanner").classList.remove("show");
+    }
+
     function bindTabs() {
       const tabs = $$(".feed-tab");
-      async function activateTab(t) {
-        scope = t.dataset.scope;
-        tabs.forEach(b => {
-          const active = b === t;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        await loadFeed();
-      }
       tabs.forEach((t, i) => {
-        t.addEventListener("click", () => activateTab(t));
+        t.addEventListener("click", () => { setTab(t.dataset.scope); loadFeed(); });
         t.addEventListener("keydown", (e) => {
           if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
           e.preventDefault();
-          const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-          next.focus();
-          activateTab(next);
+          const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+          n.focus(); setTab(n.dataset.scope); loadFeed();
         });
       });
       $("#newBannerBtn").addEventListener("click", async () => {
         await loadFeed();
-        $("#newBanner").classList.remove("show");
-        newCount = 0;
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: $(".feed-bar").offsetTop - 110, behavior: "smooth" });
+      });
+      $("#feedMoreBtn").addEventListener("click", loadMore);
+      /* delegated buttons in empty states, the cook-along and the rail */
+      document.addEventListener("click", (e) => {
+        const tab = e.target.closest("[data-tab]");
+        if (tab) { setTab(tab.dataset.tab); loadFeed(); return; }
+        const join = e.target.closest("[data-join]");
+        if (join) { askToJoin(join.dataset.join); return; }
+        const share = e.target.closest("[data-share]");
+        if (share) { openShare(share.dataset.share || null); }
       });
     }
 
     /* ===========================================================
-       People search
+       Rail: suggested cooks, most cooked, join
        =========================================================== */
-    let peopleSearchTimer = null;
-    let peopleFollowState = {};  /* profileId -> true if viewer follows */
-
-    async function refreshFollowState(ids) {
-      if (!viewer || !ids.length) return;
-      const remote = await window.RECIPY.follows.followeeIds(viewer.id);
-      peopleFollowState = {};
-      remote.forEach(id => peopleFollowState[id] = true);
+    let activityCache = null;
+    async function activity() {
+      if (activityCache) return activityCache;
+      activityCache = configured() ? await window.RECIPY.posts.activity({ limit: 500 }) : [];
+      return activityCache;
     }
 
-    function renderPeopleResults(results) {
-      const root = $("#peopleResults");
-      if (!results) { root.innerHTML = ""; return; }
-      if (!results.length) {
-        root.innerHTML = `<div class="people-empty">No one matches that search.</div>`;
-        return;
-      }
-      root.innerHTML = results.map(p => {
-        const isSelf = viewer && p.id === viewer.id;
-        const following = !!peopleFollowState[p.id];
-        const avatar = p.avatar_url
-          ? `<img class="avatar-md" style="object-fit:cover" src="${escapeHtml(p.avatar_url)}" alt="" />`
-          : `<span class="avatar-md">${escapeHtml(initialsFrom(p))}</span>`;
-        const followBtn = isSelf
-          ? `<span class="people-row-sub" style="margin:0">that's you</span>`
-          : viewer
-            ? `<button class="people-follow-btn ${following ? 'is-following' : ''}" data-id="${escapeHtml(p.id)}" type="button">${following ? 'Following' : 'Follow'}</button>`
-            : `<button class="people-follow-btn" data-action="signin" type="button">Follow</button>`;
-        return `
-          <div class="people-row" data-username="${escapeHtml(p.username)}" data-id="${escapeHtml(p.id)}">
-            ${avatar}
-            <div style="min-width:0">
-              <div class="people-row-name">${escapeHtml(p.display_name || p.username)}</div>
-              <div class="people-row-sub">@${escapeHtml(p.username)}</div>
-              ${p.bio ? `<div class="people-row-bio">${escapeHtml(p.bio)}</div>` : ""}
-            </div>
-            <div>${followBtn}</div>
-          </div>
-        `;
-      }).join("");
+    async function suggestedCooks() {
+      const rows = await activity();
+      const counts = new Map();
+      rows.forEach(r => counts.set(r.user_id, (counts.get(r.user_id) || 0) + 1));
+      const ids = [...counts.keys()].filter(id => !(viewer && id === viewer.id) && !followSet.has(id)).slice(0, 5);
+      if (!ids.length) return [];
+      const profiles = await window.RECIPY.profiles.byIds(ids);
+      return ids.map(id => profiles.find(p => p.id === id)).filter(Boolean).map(p => ({ ...p, _count: counts.get(p.id) }));
+    }
 
-      $$(".people-row", root).forEach(row => {
-        row.addEventListener("click", (e) => {
-          if (e.target.closest(".people-follow-btn")) return;
-          location.href = `profile.html?u=${encodeURIComponent(row.dataset.username)}`;
-        });
-      });
-      $$(".people-follow-btn[data-id]", root).forEach(btn => {
-        btn.addEventListener("click", async (e) => {
-          e.stopPropagation();
-          if (!viewer) { window.AppShell.openAuthModal(); return; }
-          btn.disabled = true;
-          try {
-            const now = await window.RECIPY.follows.toggle(btn.dataset.id);
-            peopleFollowState[btn.dataset.id] = now;
-            btn.textContent = now ? "Following" : "Follow";
-            btn.classList.toggle("is-following", now);
-          } catch (err) {
-            window.AppShell.toast(err.message || "Couldn't update follow");
-          } finally {
-            btn.disabled = false;
-          }
-        });
-      });
-      $$(".people-follow-btn[data-action='signin']", root).forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          window.AppShell.openAuthModal();
-        });
+    async function renderSuggestions() {
+      const input = $("#peopleSearchInput");
+      if (input.value.trim()) return;
+      const list = configured() ? await suggestedCooks() : [];
+      if (input.value.trim()) return;
+      $("#peopleLabel").hidden = !list.length;
+      $("#peopleResults").innerHTML = peopleRowsHtml(list.slice(0, 4));
+      bindPeopleRows($("#peopleResults"));
+    }
+
+    async function renderTrending() {
+      const box = $("#railTrending");
+      const since = new Date(Date.now() - 30 * DAY).toISOString();
+      const rows = (await activity()).filter(r => r.created_at >= since);
+      const counts = new Map();
+      rows.forEach(r => counts.set(r.recipe_id, (counts.get(r.recipe_id) || 0) + 1));
+      const top = [...counts.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      if (!top.length) { box.hidden = true; return; }
+      const recipes = await getRecipes();
+      const items = top.map(([id, n]) => ({ r: recipes.find(x => x.id === id), n })).filter(x => x.r);
+      if (!items.length) { box.hidden = true; return; }
+      $("#railTrendingList").innerHTML = items.map(({ r, n }) => `
+        <li><a class="rail-item" href="${recipeHref(r)}">
+          <span class="rail-thumb" style="background-image:url('${escapeHtml(photoUrl(r.photo, 160))}')" aria-hidden="true"></span>
+          <span style="min-width:0"><span class="rail-item-title" style="display:block">${escapeHtml(cleanTitle(r.title))}</span><span class="rail-item-meta" style="display:block">Cooked ${n} times${r.time ? ` · ${r.time} min` : ""}</span></span>
+        </a></li>`).join("");
+      box.hidden = false;
+    }
+
+    function bindJoin() {
+      $("#joinForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = $("#joinEmail").value.trim();
+        const btn = e.target.querySelector("button");
+        btn.disabled = true; btn.textContent = "Sending…";
+        try {
+          await window.AppShell.joinByEmail(email, { source: "feed-rail" });
+          $("#joinCard").innerHTML = `<h2 class="rail-title">Check your inbox</h2><p class="join-done">We sent a sign-in link to ${escapeHtml(email)}. Open it on this device and you're in.</p>`;
+        } catch (err) {
+          window.AppShell.toast(err.message || "Couldn't send the link, try again");
+          btn.disabled = false; btn.textContent = "Sign up";
+        }
       });
     }
 
-    async function runPeopleSearch(q) {
-      if (!window.RECIPY || !window.RECIPY.configured) {
-        $("#peopleResults").innerHTML = `<div class="people-empty">People search needs Supabase.</div>`;
-        return;
-      }
-      const results = await window.RECIPY.profiles.search(q, 12);
-      await refreshFollowState(results.map(r => r.id));
-      renderPeopleResults(results);
-    }
-
+    /* ---------- people search ---------- */
+    let peopleTimer = null;
     function bindPeopleSearch() {
       const input = $("#peopleSearchInput");
       input.addEventListener("input", () => {
         const q = input.value.trim();
-        clearTimeout(peopleSearchTimer);
-        if (!q) {
-          $("#peopleResults").innerHTML = "";
-          return;
-        }
-        peopleSearchTimer = setTimeout(() => runPeopleSearch(q), 200);
+        clearTimeout(peopleTimer);
+        if (!q) { renderSuggestions(); return; }
+        peopleTimer = setTimeout(async () => {
+          if (!configured()) return;
+          const results = await window.RECIPY.profiles.search(q, 8);
+          if (input.value.trim() !== q) return;
+          $("#peopleLabel").hidden = true;
+          $("#peopleResults").innerHTML = results.length ? peopleRowsHtml(results) : `<div class="people-empty">No one by that name yet</div>`;
+          bindPeopleRows($("#peopleResults"));
+        }, 200);
       });
     }
 
+    /* ===========================================================
+       Share a cook
+       =========================================================== */
+    const PENDING_SHARE = "recipy.pendingShare";
+    let shareRecipe = null;
+    let sharePhoto = null;
+
+    async function openShare(slug) {
+      if (!configured()) { window.AppShell.toast("Sharing needs Supabase set up"); return; }
+      if (!viewer) {
+        try { sessionStorage.setItem(PENDING_SHARE, slug || "-"); } catch {}
+        askToJoin("feed-share", "Create a free account to share photos of what you cook.");
+        return;
+      }
+      resetShare();
+      const recipes = await getRecipes();
+      if (slug) {
+        const r = recipes.find(x => x.slug === slug);
+        if (r) chooseRecipe(r);
+      }
+      if (!shareRecipe) renderShareResults("");
+      $("#shareDialog").showModal();
+      if (!shareRecipe) setTimeout(() => $("#shareSearch").focus(), 30);
+    }
+
+    function closeShare() { $("#shareDialog").close(); }
+
+    function pickRow(r, note) {
+      return `
+        <button class="share-pick" type="button" data-pick="${escapeHtml(r.slug)}">
+          <span class="share-pick-thumb" style="background-image:url('${escapeHtml(photoUrl(r.photo, 120))}')"></span>
+          <span style="min-width:0"><span class="share-pick-title" style="display:block">${escapeHtml(cleanTitle(r.title))}</span><span class="share-pick-meta" style="display:block">${escapeHtml(note || (r.time ? `${r.time} min` : ""))}</span></span>
+        </button>`;
+    }
+
+    function renderShareResults(q) {
+      const list = recipesCache || [];
+      const box = $("#shareResults");
+      let rows;
+      if (!q) {
+        rows = caRecipe ? [pickRow(caRecipe, "This week's cook along")] : [];
+        const recent = list.filter(r => !caRecipe || r.id !== caRecipe.id).slice(0, 4);
+        rows = rows.concat(recent.map(r => pickRow(r)));
+      } else {
+        const needle = q.toLowerCase();
+        rows = list.filter(r => cleanTitle(r.title).toLowerCase().includes(needle)).slice(0, 6).map(r => pickRow(r));
+        if (!rows.length) rows = [`<div class="people-empty">No recipes match that</div>`];
+      }
+      box.innerHTML = rows.join("");
+      $$("[data-pick]", box).forEach(b => b.addEventListener("click", () => {
+        const r = list.find(x => x.slug === b.dataset.pick);
+        if (r) chooseRecipe(r);
+      }));
+    }
+
+    function chooseRecipe(r) {
+      shareRecipe = r;
+      $("#shareChosen").innerHTML = `
+        <div class="share-chosen">
+          <span class="share-pick-thumb" style="background-image:url('${escapeHtml(photoUrl(r.photo, 120))}')"></span>
+          <span style="min-width:0"><span class="share-pick-title" style="display:block">${escapeHtml(cleanTitle(r.title))}</span>${caRecipe && r.id === caRecipe.id ? `<span class="share-pick-meta" style="display:block">This week's cook along</span>` : ""}</span>
+          <button class="share-change" type="button" id="shareChange">Change</button>
+        </div>`;
+      $("#shareSearchWrap").hidden = true;
+      $("#shareResults").innerHTML = "";
+      $("#shareSubmit").disabled = false;
+      $("#shareChange").addEventListener("click", () => {
+        shareRecipe = null;
+        $("#shareChosen").innerHTML = "";
+        $("#shareSearchWrap").hidden = false;
+        $("#shareSubmit").disabled = true;
+        renderShareResults("");
+        $("#shareSearch").focus();
+      });
+    }
+
+    function resetShare() {
+      shareRecipe = null; sharePhoto = null;
+      $("#shareChosen").innerHTML = "";
+      $("#shareSearchWrap").hidden = false;
+      $("#shareSearch").value = "";
+      $("#shareResults").innerHTML = "";
+      $("#shareCaption").value = "";
+      $("#shareCount").textContent = "0 / 280";
+      setPhotoPreview(null);
+      $("#shareSubmit").disabled = true;
+      $("#shareSubmit").textContent = "Share";
+    }
+
+    function setPhotoPreview(file) {
+      const box = $("#sharePhoto");
+      sharePhoto = file;
+      if (file) {
+        box.style.backgroundImage = `url("${URL.createObjectURL(file)}")`;
+        box.classList.add("has-photo");
+      } else {
+        box.style.backgroundImage = "";
+        box.classList.remove("has-photo");
+        $("#sharePhotoFile").value = "";
+      }
+      $("#sharePhotoClear").hidden = !file;
+    }
+
+    /* Phone photos are often 5–10 MB. Shrink to 1600px JPEG before upload. */
+    async function shrinkImage(file) {
+      try {
+        const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+        const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        if (scale === 1 && file.size < 1.5e6) return file;
+        const c = document.createElement("canvas");
+        c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        const blob = await new Promise(res => c.toBlob(res, "image/jpeg", 0.85));
+        return blob ? new File([blob], "cook.jpg", { type: "image/jpeg" }) : file;
+      } catch { return file; }
+    }
+
+    function bindShare() {
+      $("#shareOpen").addEventListener("click", () => openShare(null));
+      $("#shareClose").addEventListener("click", closeShare);
+      $("#shareCancel").addEventListener("click", closeShare);
+      $("#shareDialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeShare(); });
+      $("#shareSearch").addEventListener("input", (e) => renderShareResults(e.target.value.trim()));
+      $("#shareCaption").addEventListener("input", (e) => { $("#shareCount").textContent = `${e.target.value.length} / 280`; });
+      $("#sharePhotoFile").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        if (!f.type.startsWith("image/")) { window.AppShell.toast("That isn't an image"); return; }
+        if (f.size > 25 * 1024 * 1024) { window.AppShell.toast("That photo is too big, try one under 25 MB"); return; }
+        setPhotoPreview(f);
+      });
+      $("#sharePhotoClear").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); setPhotoPreview(null); });
+      $("#shareForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!shareRecipe) return;
+        const btn = $("#shareSubmit");
+        btn.disabled = true; btn.textContent = "Sharing…";
+        try {
+          let url = null;
+          if (sharePhoto) url = await window.RECIPY.posts.uploadPhoto(await shrinkImage(sharePhoto));
+          await window.RECIPY.posts.create({ recipeId: shareRecipe.id, caption: $("#shareCaption").value.trim(), photoUrl: url });
+          closeShare();
+          window.AppShell.toast("Shared. It's at the top of Everyone");
+          activityCache = null;
+          setTab("everyone");
+          await Promise.all([loadFeed(), loadCookAlong()]);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (err) {
+          window.AppShell.toast(err.message || "Couldn't share that, try again");
+          btn.disabled = false; btn.textContent = "Share";
+        }
+      });
+    }
+
+    /* ===========================================================
+       Boot
+       =========================================================== */
     bindTabs();
     bindPeopleSearch();
+    bindShare();
+    bindJoin();
+
+    let booted = false;
     window.AppShell.onAuth(async (user) => {
+      const was = viewer && viewer.id;
       viewer = user;
-      /* Signed-out visitors can't follow anyone — show Everyone by default
-         instead of an empty "Following" tab telling them to sign in. */
-      if (!viewer && scope === "following") {
-        scope = "everyone";
-        $$(".feed-tab").forEach(b => {
-          const active = b.dataset.scope === "everyone";
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-selected", active ? "true" : "false");
-        });
+      if (booted && was === (user && user.id)) return;
+      booted = true;
+      followSet = new Set(viewer && configured() ? await window.RECIPY.follows.followeeIds(viewer.id) : []);
+      $("#joinCard").hidden = !!viewer || !configured();
+      /* Signed-in people who follow someone start on Following. */
+      setTab(viewer && followSet.size ? "following" : "everyone");
+      activityCache = null;
+      await Promise.all([loadCookAlong(), loadFeed()]);
+      renderSuggestions();
+      renderTrending();
+      if (configured()) setupRealtime();
+      let pending = null;
+      try { pending = sessionStorage.getItem(PENDING_SHARE); } catch {}
+      if (viewer && pending) {
+        try { sessionStorage.removeItem(PENDING_SHARE); } catch {}
+        openShare(pending === "-" ? null : pending);
       }
-      await loadFeed();
-      if (window.RECIPY && window.RECIPY.configured) setupRealtime();
-      /* If a search is active when auth state changes, re-run it so follow buttons update */
-      const q = $("#peopleSearchInput").value.trim();
-      if (q) runPeopleSearch(q);
+      const q = new URLSearchParams(location.search).get("share");
+      if (viewer && q !== null && !pending) openShare(q || null);
     });
   </script>
 </body>

@@ -1249,7 +1249,7 @@
     .cookmode-step .num {
       font: 400 18px var(--sans);
       letter-spacing: 0;
-      color: var(--green);
+      color: var(--green-dark);
       margin-bottom: 16px;
     }
     .cookmode-step h2 {
@@ -1354,9 +1354,9 @@
     }
     .cook-skip-btn:hover { background: var(--bg-soft); }
     .cook-publish-btn {
-      background: var(--green); color: var(--white);
+      background: var(--green); color: #1B1A12;
     }
-    .cook-publish-btn:hover { background: var(--green-dark); }
+    .cook-publish-btn:hover { filter: brightness(0.94); }
     .cook-publish-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .cook-signed-out-cta {
       padding: 20px;
@@ -1538,7 +1538,7 @@
       user-select: none;
     }
     .cookmode-ing-chip em {
-      font-style: normal; color: var(--green); font-weight: 500; margin-left: 6px;
+      font-style: normal; color: var(--green-dark); font-weight: 500; margin-left: 6px;
     }
     .cookmode-ing-chip.is-done {
       background: var(--green-soft);
@@ -2076,6 +2076,7 @@
   <script src="timing.js"></script>
   <script src="ingredient-lens.js"></script>
   <script src="cook-flow.js"></script>
+  <script src="cook-along.js"></script>
   <script src="cook-notes.js"></script>
   <script>
     /* ============================================================
@@ -3573,6 +3574,7 @@
       const recipeReady = isSignedIn && recipe && recipe.id && typeof recipe.id === "string";
       const el = $("#cookmodeStep");
       cookPublishPhoto = null;
+      const isCookAlong = !!(window.RecipyCookAlong && recipe.slug === window.RecipyCookAlong.current().slug);
       el.innerHTML = `
         <div class="cook-finish">
           <div class="cook-finish-icon" aria-hidden="true">
@@ -3580,6 +3582,7 @@
           </div>
           <h2>You made it!</h2>
           <p class="cook-finish-sub">Time to plate up <strong>${escapeHtml(recipe.title)}</strong>.</p>
+          ${isCookAlong ? `<p class="cook-finish-sub" style="margin-top:-22px">It's this week's cook along. Share a photo and it joins everyone else's on the <a href="feed.html">feed</a>.</p>` : ""}
           ${recipeReady ? `
             <div class="cook-publish-form">
               <h3>Share with your followers?</h3>
@@ -3597,8 +3600,11 @@
             </div>
           ` : `
             <div class="cook-signed-out-cta">
-              <p>${isSignedIn ? "Once this recipe is in the database you'll be able to share what you cooked." : "Sign in to share what you cooked with your followers."}</p>
-              <button class="cook-skip-btn" id="cookSkipBtn" type="button">All done</button>
+              <p>${isSignedIn ? "Once this recipe is in the database you'll be able to share what you cooked." : "Share a photo of it on the feed. It takes a free account, just your email."}</p>
+              <div class="cook-finish-actions">
+                <button class="cook-skip-btn" id="cookSkipBtn" type="button">All done</button>
+                ${isSignedIn ? "" : `<button class="cook-publish-btn" id="cookJoinBtn" type="button">Create a free account</button>`}
+              </div>
             </div>
           `}
           <button type="button" class="cook-reset-link" id="cookResetBtn">Untick everything for next time</button>
@@ -3607,7 +3613,13 @@
       $("#cookResetBtn").addEventListener("click", () => { resetProgress({ quiet: true }); toast("All unticked for next time"); $("#cookResetBtn").hidden = true; });
 
       if (recipeReady) bindCookPublishHandlers();
-      else $("#cookSkipBtn").addEventListener("click", closeCookMode);
+      else {
+        $("#cookSkipBtn").addEventListener("click", closeCookMode);
+        $("#cookJoinBtn")?.addEventListener("click", () => {
+          closeCookMode();
+          window.AppShell.openAuthModal("signup", { source: "cook-finish", sub: "Create a free account to share photos of what you cook and follow other cooks." });
+        });
+      }
     }
 
     function bindCookPublishHandlers() {
