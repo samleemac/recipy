@@ -10,14 +10,43 @@
 .shop-modal { overflow: hidden; }
 
 /* Shared-with-you banner */
-.sl-shared {
-  margin: 18px 0 0;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--ochre-soft);
-  display: grid; gap: 10px;
+.sl-shared { margin: 16px 0 0; padding: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); display: grid; gap: 4px; }
+.sl-shared p { margin: 0; font: 400 14px/1.5 var(--sans); color: var(--text-soft); }
+.sl-shared .sl-shared-title { font: 500 20px/1.25 var(--serif); letter-spacing: -0.01em; color: var(--text); }
+.sl-shared-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+.sl-link {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: 400 14px var(--sans); color: var(--text);
+  text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px;
+  transition: text-decoration-color .15s var(--easing);
 }
-.sl-shared p { margin: 0; font: 400 14px/1.45 var(--sans); color: var(--text); }
+.sl-link:hover { text-decoration-color: currentColor; }
+
+/* Invite at the foot of a list a friend sent */
+.sl-invite {
+  margin-top: 32px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #24211D;
+  color: var(--cream);
+}
+.sl-invite h3 { margin: 0 0 8px; font: 500 22px/1.2 var(--serif); letter-spacing: -0.015em; color: var(--cream); }
+.sl-invite p { margin: 0 0 20px; font: 400 14px/1.55 var(--sans); color: rgba(250, 246, 240, 0.72); }
+.sl-invite-btn {
+  height: 44px; padding: 0 18px; border-radius: 10px; border: 0; cursor: pointer;
+  background: var(--cream); color: var(--ink); font: 500 14px var(--sans);
+  transition: background-color .15s var(--easing);
+}
+.sl-invite-btn:hover { background: #fff; }
+
+/* "Sign it" field in the send sheet */
+.sl-from { display: grid; gap: 6px; margin: 16px 2px 0; font: 400 13px var(--sans); color: var(--text-soft); }
+.sl-from input {
+  height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: 400 15px var(--sans);
+}
+.sl-from input:focus { outline: none; border-color: var(--sage-dark); box-shadow: 0 0 0 3px var(--sage-soft); }
+
 .sl-btn-ghost { justify-self: start; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--text); background: transparent; color: var(--text); font: 500 14px var(--sans); cursor: pointer; }
 
 /* Progress */

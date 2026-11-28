@@ -552,7 +552,7 @@
 
     async function onLike(e) {
       const btn = e.currentTarget;
-      if (!viewer) { window.AppShell.openAuthModal("signin"); return; }
+      if (!viewer) { window.AppShell.openAuthModal(); return; }
       btn.disabled = true;
       try {
         const liked = await window.RECIPY.posts.likeToggle(btn.dataset.id);
@@ -697,7 +697,7 @@
       $$(".people-follow-btn[data-id]", root).forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
-          if (!viewer) { window.AppShell.openAuthModal("signin"); return; }
+          if (!viewer) { window.AppShell.openAuthModal(); return; }
           btn.disabled = true;
           try {
             const now = await window.RECIPY.follows.toggle(btn.dataset.id);
@@ -714,7 +714,7 @@
       $$(".people-follow-btn[data-action='signin']", root).forEach(btn => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
-          window.AppShell.openAuthModal("signin");
+          window.AppShell.openAuthModal();
         });
       });
     }

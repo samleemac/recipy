@@ -4064,7 +4064,7 @@
       if (reviewsUI.bound) return;
       reviewsUI.bound = true;
 
-      $("#reviewSigninBtn").addEventListener("click", () => window.AppShell.openAuthModal("signin"));
+      $("#reviewSigninBtn").addEventListener("click", () => window.AppShell.openAuthModal(undefined, { source: "review" }));
 
       const starBtns = $$("#starInput .r-star");
       starBtns.forEach((btn, i) => {
@@ -4141,7 +4141,7 @@
       if (btn.dataset.bound) return;
       btn.dataset.bound = "1";
       btn.addEventListener("click", async () => {
-        if (!currentUser) { window.AppShell.openAuthModal("signin"); return; }
+        if (!currentUser) { window.AppShell.openAuthModal(undefined, { source: "follow" }); return; }
         btn.disabled = true;
         try {
           setState(await window.RECIPY.follows.toggle(authorProfile.id));

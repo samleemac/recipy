@@ -265,6 +265,22 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--serif); font-weight: 700; letter-
 .nav-week:hover,
 .nav-week.is-active { background: rgba(255, 255, 255, 0.14); color: #F5EDE0; }
 
+/* Guest "Sign up": a quiet text button beside the icons, desktop only */
+.nav-signup {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--ink);
+  font: 500 14px var(--sans);
+  white-space: nowrap;
+  transition: background-color .15s var(--easing);
+}
+.nav-signup:hover { background: #fff; }
+@media (max-width: 900px) { .nav-signup { display: none !important; } }
+
 .nav-crumb {
   font: 500 13px var(--sans);
   color: var(--text-soft);
@@ -748,3 +764,47 @@ body.is-admin     [data-auth="admin"] { display: flex !important; }
   body[data-page="recipe"] #themeToggle,
   body[data-page="technique"] #themeToggle { display: none; }
 }
+
+
+/* ============================================================
+   Auth modal, quiet version (overrides page-level copies of the
+   older styles, hence the .auth-modal prefix)
+   ============================================================ */
+.auth-backdrop { background: rgba(22, 19, 16, 0.48); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.auth-modal { border-radius: 20px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24); }
+.auth-modal .auth-head { padding: 28px 28px 0; }
+.auth-modal .auth-head h2 { font: 500 26px/1.15 var(--serif); letter-spacing: -0.02em; margin: 0 40px 8px 0; color: var(--text); }
+.auth-modal .auth-head p { font: 400 15px/1.5 var(--sans); color: var(--text-soft); margin: 0; }
+.auth-modal .auth-close { width: 32px; height: 32px; border-radius: 8px; background: transparent; color: var(--text-soft); }
+.auth-modal .auth-close:hover { background: var(--bg-soft); color: var(--text); }
+.auth-modal .auth-tabs { gap: 4px; margin: 20px 28px 0; padding: 4px; border-radius: 12px; background: var(--bg-soft); }
+.auth-modal .auth-tab { height: 36px; padding: 0 12px; border-radius: 8px; background: transparent; color: var(--text-soft); font: 500 14px var(--sans); }
+.auth-modal .auth-tab.is-active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(46, 42, 37, 0.08), inset 0 0 0 1px var(--border); }
+.auth-modal .auth-oauth { padding: 20px 28px 4px; gap: 16px; }
+.auth-modal .btn-google { height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border); font: 500 15px var(--sans); }
+.auth-modal .btn-google:hover { transform: none; box-shadow: none; background: #f6f6f6; }
+.auth-modal .auth-divider { font: 400 13px var(--sans); letter-spacing: 0; text-transform: none; margin: 0; }
+.auth-modal .auth-form { padding: 12px 28px 24px; gap: 12px; }
+.auth-modal .form-field { margin: 0; gap: 6px; }
+.auth-modal .form-field label { font: 400 14px var(--sans); letter-spacing: 0; text-transform: none; color: var(--text-soft); }
+.auth-modal .form-input { height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 400 16px var(--sans); }
+.auth-modal .form-input:focus { outline: none; border-color: var(--sage-dark); box-shadow: 0 0 0 3px var(--sage-soft); background: var(--surface); }
+.auth-modal .btn-primary,
+.auth-modal #authSubmit { height: 48px; margin-top: 4px; border-radius: 10px; background: var(--ink); color: var(--cream); font: 500 15px var(--sans); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.auth-modal .btn-primary:hover,
+.auth-modal #authSubmit:hover { background: #1A1714; }
+[data-theme="dark"] .auth-modal .btn-primary,
+[data-theme="dark"] .auth-modal #authSubmit { background: var(--cream); color: #1E1B18; }
+.auth-modal .auth-alt {
+  align-self: center; padding: 4px 0; border: 0; background: none; cursor: pointer;
+  font: 400 14px var(--sans); color: var(--text-soft);
+  text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px;
+}
+.auth-modal .auth-alt:hover { color: var(--text); text-decoration-color: currentColor; }
+.auth-modal .auth-sent { padding: 20px 28px 28px; }
+.auth-modal .auth-sent h3 { margin: 0 0 6px; font: 500 20px var(--serif); color: var(--text); }
+.auth-modal .auth-sent p { margin: 0; font: 400 15px/1.55 var(--sans); color: var(--text-soft); }
+.auth-modal .auth-error { font: 400 14px var(--sans); border-radius: 10px; }
+.auth-modal .auth-foot { padding: 0 28px 24px; font: 400 13px var(--sans); }
+.auth-modal .auth-config-warning { margin: 16px 28px 0; }
+.auth-modal [hidden] { display: none !important; }

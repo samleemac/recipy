@@ -36,9 +36,27 @@
       x: extras()
     };
     const p = window.AppShell && window.AppShell.profile && window.AppShell.profile();
-    const from = shared ? shared.from : (p && (p.display_name || p.username)) || "";
+    const from = shared ? shared.from : (p && (p.display_name || p.username)) || senderName();
     if (from) payload.f = from.split(/\s+/)[0];
     return `${location.origin}${location.pathname}?list=${S().encode(payload)}`;
+  }
+
+  /* Guests can sign the lists they send, so the friend sees who it's from */
+  const SENDER_KEY = "recipy.senderName";
+  function senderName() { try { return (localStorage.getItem(SENDER_KEY) || "").trim(); } catch (e) { return ""; } }
+  function isGuest() { return !(window.AppShell && window.AppShell.user && window.AppShell.user()); }
+
+  /* The friend who opened a shared list is the best moment to invite:
+     they've just seen what Recipy does, on their own phone. */
+  function openInvite() {
+    const from = shared && shared.from;
+    if (!window.AppShell || !window.AppShell.openAuthModal) return;
+    window.AppShell.openAuthModal("signup", {
+      source: "shared-list",
+      ref: from || "",
+      title: "Plan your own week, free",
+      sub: `${from ? from + " plans" : "This list was planned"} with Recipy. Pick recipes for the week, get one shopping list sorted by aisle, and keep it on every device.`
+    });
   }
 
   /* ---------- render ---------- */
@@ -74,13 +92,17 @@
     body.innerHTML = `
       ${shared ? `
         <div class="sl-shared">
-          <p><b>Shared with you.</b> Tick things off as you shop; your ticks stay on this phone.</p>
-          <button type="button" class="sl-btn-ghost" data-adopt>Add these recipes to my plan</button>
+          <p class="sl-shared-title">${shared.from ? esc(shared.from) + " sent you this list" : "Someone sent you this list"}</p>
+          <p>Tick things off as you shop. Your ticks stay on this phone.</p>
+          <div class="sl-shared-actions">
+            <button type="button" class="sl-btn-ghost" data-adopt>Add these recipes to my plan</button>
+            ${isGuest() ? `<button type="button" class="sl-link" data-invite>New to Recipy? Plan your own week</button>` : ""}
+          </div>
         </div>` : ""}
 
       <div class="sl-progress" aria-live="polite">
         <div class="sl-progress-bar"><span style="width:${pct}%"></span></div>
-        <span>${done === all.length && all.length ? "All in the basket 🎉" : `${done} of ${all.length} in the basket`}</span>
+        <span>${done === all.length && all.length ? "All in the basket" : `${done} of ${all.length} in the basket`}</span>
       </div>
 
       <details class="sl-recipes" open>
@@ -137,7 +159,13 @@
           <div class="sl-staples">
             ${list.staples.map(s => `<button type="button" class="sl-staple${checked.has("need|" + s.key) ? " is-on" : ""}" aria-pressed="${checked.has("need|" + s.key)}" data-need="${esc(s.key)}">${esc(s.name)}${s.amount ? ` <small>${esc(s.amount)}</small>` : ""}</button>`).join("")}
           </div>
-        </details>` : ""}`;
+        </details>` : ""}
+      ${shared && isGuest() ? `
+        <section class="sl-invite" aria-label="Plan your own week">
+          <h3>Plan your own week, free</h3>
+          <p>Pick the recipes you fancy and Recipy merges them into one shopping list like this, sorted by aisle and ready to send. A free account keeps your week and list on every device.</p>
+          <button type="button" class="sl-invite-btn" data-invite>Plan your own week free</button>
+        </section>` : ""}`;
 
     if (sheetOpen) renderSheet();
   }
@@ -210,6 +238,11 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
         </span>Print</button>
       </div>
+      ${isGuest() && !shared ? `
+      <label class="sl-from">
+        <span>Sign it</span>
+        <input type="text" data-from maxlength="24" autocomplete="given-name" placeholder="Your first name" value="${esc(senderName())}">
+      </label>` : ""}
       <div class="sl-opts">
         ${anyTicked ? `<label><input type="checkbox" data-opt="skip"${prev.skipTicked ? " checked" : ""}> Leave out what's already in the basket</label>` : ""}
         <label><input type="checkbox" data-opt="cupboard"${prev.cupboard ? " checked" : ""}> Add a "check the cupboard" reminder</label>
@@ -330,6 +363,7 @@
         if (sheetOpen) updatePreview();
         return;
       }
+      if (t.closest("[data-invite]")) { openInvite(); return; }
       if (t.closest("[data-adopt]")) {
         host.addToPlan(shared.entries);
         host.toast("Added to your plan");
@@ -357,6 +391,11 @@
       if (e.key === "Escape" && sheetOpen) { e.stopPropagation(); closeSheet(); }
     });
     modal.addEventListener("change", e => { if (e.target.matches("[data-opt]")) updatePreview(); });
+    modal.addEventListener("input", e => {
+      if (!e.target.matches("[data-from]")) return;
+      try { localStorage.setItem(SENDER_KEY, e.target.value.trim()); } catch (err) {}
+      updatePreview();
+    });
     modal.addEventListener("submit", e => {
       if (!e.target.matches("[data-add]")) return;
       e.preventDefault();

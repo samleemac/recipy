@@ -690,7 +690,7 @@
       } else if (viewer) {
         $("#followBtn").addEventListener("click", onFollowClick);
       } else {
-        $("#followSignInBtn").addEventListener("click", () => window.AppShell.openAuthModal("signin"));
+        $("#followSignInBtn").addEventListener("click", () => window.AppShell.openAuthModal(undefined, { source: "follow" }));
       }
 
       const tabBtns = $$(".profile-tab");

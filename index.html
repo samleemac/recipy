@@ -1118,6 +1118,64 @@
     /* ============================================================
        Pull-out quote
        ============================================================ */
+    /* ============================================================
+       Join (free account + weekly email)
+       ============================================================ */
+    .join { padding: 0 24px 96px; position: relative; z-index: 2; }
+    .join-inner {
+      max-width: calc(var(--container) - 48px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+      gap: 48px;
+      align-items: center;
+      padding: 48px;
+      border-radius: 20px;
+      background: #24211D;
+      color: var(--cream);
+    }
+    .join-kicker { margin: 0 0 8px; font: 400 14px var(--sans); color: rgba(250,246,240,0.6); }
+    .join-copy h2 {
+      margin: 0 0 12px;
+      font: 500 clamp(28px, 3.2vw, 40px)/1.1 var(--serif);
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      text-wrap: balance;
+    }
+    .join-copy p:last-child { margin: 0; max-width: 36rem; font: 400 16px/1.55 var(--sans); color: rgba(250,246,240,0.72); }
+    .join-label { display: block; margin-bottom: 8px; font: 400 14px var(--sans); color: rgba(250,246,240,0.72); }
+    .join-row { display: flex; gap: 8px; }
+    .join-row input {
+      flex: 1; min-width: 0; height: 48px; padding: 0 16px;
+      border-radius: 10px; border: 1px solid rgba(250,246,240,0.16);
+      background: rgba(250,246,240,0.06); color: var(--cream);
+      font: 400 16px var(--sans);
+      transition: border-color .15s var(--easing), background-color .15s var(--easing);
+    }
+    .join-row input::placeholder { color: rgba(250,246,240,0.4); }
+    .join-row input:focus { outline: none; border-color: rgba(250,246,240,0.48); background: rgba(250,246,240,0.1); }
+    .join-row button {
+      flex: none; height: 48px; padding: 0 20px; border-radius: 10px;
+      background: var(--cream); color: var(--ink); font: 500 15px var(--sans);
+      transition: background-color .15s var(--easing), transform .15s var(--easing);
+    }
+    .join-row button:hover { background: #fff; }
+    .join-row button:active { transform: scale(0.98); }
+    .join-row button:disabled { opacity: .6; cursor: wait; }
+    .join-note { margin: 12px 0 0; font: 400 13px/1.5 var(--sans); color: rgba(250,246,240,0.56); }
+    .join-note.is-error { color: #F0A898; }
+    .join-done h3 { margin: 0 0 6px; font: 500 22px/1.25 var(--serif); color: var(--cream); }
+    .join-done p { margin: 0; font: 400 15px/1.55 var(--sans); color: rgba(250,246,240,0.72); }
+    [data-theme="dark"] .join-inner { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+    @media (max-width: 860px) {
+      .join { padding: 0 16px 64px; }
+      .join-inner { grid-template-columns: 1fr; gap: 24px; padding: 32px 24px; }
+    }
+    @media (max-width: 420px) {
+      .join-row { flex-direction: column; }
+      .join-row input, .join-row button { flex: none; width: 100%; }
+    }
+
     .pullquote {
       padding: 96px 24px;
       text-align: center;
@@ -1307,7 +1365,7 @@
     .subscribe-form.success button { background: var(--sage-dark); }
     .subscribe-form.success input { color: transparent; pointer-events: none; }
     .subscribe-form.success::after {
-      content: "Welcome to the table. Check your inbox";
+      content: "Check your inbox for your sign-in link";
       position: absolute;
       left: 0;
       font: 400 14px var(--sans);
@@ -1803,6 +1861,25 @@
     </nav>
     </div>
 
+    <!-- Join: one email field, sign-in link, free account -->
+    <section class="join" id="join" data-auth="guest" aria-labelledby="joinTitle">
+      <div class="join-inner">
+        <div class="join-copy">
+          <p class="join-kicker">Free account</p>
+          <h2 id="joinTitle">Your week and shopping list, on every device</h2>
+          <p>Save recipes, plan Monday to Sunday and open your list on your phone in the shop. Plus one email a week with seasonal menus and the recipes the community is loving.</p>
+        </div>
+        <form class="join-form" id="joinForm" novalidate>
+          <label class="join-label" for="joinEmail">Email</label>
+          <div class="join-row">
+            <input id="joinEmail" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com" />
+            <button type="submit" id="joinSubmit">Join free</button>
+          </div>
+          <p class="join-note" id="joinNote" aria-live="polite">We'll email you a link to sign in. No password, and you can unsubscribe any time.</p>
+        </form>
+      </div>
+    </section>
+
     <!-- 7. Pull-out quote -->
     <section class="pullquote" aria-label="Who cooks these recipes" data-reveal>
       <div class="inner">
@@ -1896,7 +1973,7 @@
             <svg id="subscribeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </button>
         </form>
-        <small>By subscribing you agree to our Terms &amp; Privacy. We&rsquo;ll only send the good stuff.</small>
+        <small>We&rsquo;ll email you a sign-in link and set up your free account. By joining you agree to our Terms &amp; Privacy.</small>
       </div>
     </div>
 
@@ -3110,20 +3187,57 @@
 
     function initSubscribe() {
       const form = $("#subscribeForm");
-      form.addEventListener("submit", (e) => {
+      /* Footer email now joins for real: sign-in link + weekly email opt-in */
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const input = form.querySelector("input");
-        if (!input.value) return;
-        form.classList.add("success");
-        const icon = $("#subscribeIcon");
-        icon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
-        toast("You're in — see you in the inbox.");
-        setTimeout(() => {
-          form.classList.remove("success");
-          input.value = "";
-          icon.innerHTML = '<line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>';
-        }, 3000);
+        const email = (input.value || "").trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast("Add a valid email address"); input.focus(); return; }
+        const btn = form.querySelector("button");
+        btn.disabled = true;
+        try {
+          await window.AppShell.joinByEmail(email, { source: "footer", newsletter: true });
+          form.classList.add("success");
+          $("#subscribeIcon").innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+          toast("Check your inbox for your sign-in link");
+        } catch (err) {
+          toast(err.message || "Couldn't send the link. Try again in a minute");
+        } finally {
+          btn.disabled = false;
+        }
       });
+    }
+
+    function initJoin() {
+      const form = $("#joinForm");
+      if (!form) return;
+      const note = $("#joinNote");
+      const input = $("#joinEmail");
+      const btn = $("#joinSubmit");
+      const defaultNote = note.textContent;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = (input.value || "").trim();
+        note.classList.remove("is-error");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          note.textContent = "That email doesn't look right. Check it and try again.";
+          note.classList.add("is-error");
+          input.focus();
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "Sending";
+        try {
+          await window.AppShell.joinByEmail(email, { source: "home-join", newsletter: true });
+          form.innerHTML = `<div class="join-done" role="status"><h3>Check your inbox</h3><p>We sent a sign-in link to <b>${escapeHtml(email)}</b>. Open it on this device and you're in.</p></div>`;
+        } catch (err) {
+          note.textContent = err.message || "Couldn't send the link. Try again in a minute.";
+          note.classList.add("is-error");
+          btn.disabled = false;
+          btn.textContent = "Join free";
+        }
+      });
+      input.addEventListener("input", () => { if (note.classList.contains("is-error")) { note.classList.remove("is-error"); note.textContent = defaultNote; } });
     }
 
     function initLogoEasterEgg() {
@@ -3289,6 +3403,7 @@
       initNavScroll();
       initPagination();
       initSubscribe();
+      initJoin();
       initLogoEasterEgg();
       initReveal();
       initKeyboardShortcuts();

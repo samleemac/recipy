@@ -558,7 +558,7 @@
     };
   }
 
-  async function authSignUp(email, password, username, displayName) {
+  async function authSignUp(email, password, username, displayName, extra) {
     if (!CONFIGURED) throw new Error("Supabase is not configured.");
     const cleanUsername = (username || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
     if (cleanUsername.length < 3) throw new Error("Username must be at least 3 characters (a-z, 0-9, _ or -).");
@@ -567,6 +567,7 @@
       password,
       options: {
         data: {
+          ...(extra || {}),
           username: cleanUsername,
           display_name: displayName || cleanUsername,
         },
@@ -574,6 +575,30 @@
     });
     if (error) throw error;
     return data;
+  }
+
+  /* One email field, no password: sends a sign-in link. New addresses get an
+     account on first click (the profile trigger derives a username from the
+     email); `meta` is stored on new accounts only. */
+  async function authMagicLink(email, meta) {
+    if (!CONFIGURED) throw new Error("Supabase is not configured.");
+    const { error } = await sb.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: window.location.origin + window.location.pathname,
+        data: meta || {},
+      },
+    });
+    if (error) throw error;
+  }
+
+  async function authUpdateMeta(patch) {
+    if (!CONFIGURED) return;
+    const user = await authGetUser();
+    if (!user) return;
+    const { error } = await sb.auth.updateUser({ data: { ...(user.user_metadata || {}), ...patch } });
+    if (error) throw error;
   }
 
   async function authSignIn(email, password) {
@@ -1093,6 +1118,8 @@
       signUp:       authSignUp,
       signIn:       authSignIn,
       signInWithGoogle: authSignInWithGoogle,
+      magicLink:    authMagicLink,
+      updateMeta:   authUpdateMeta,
       signOut:      authSignOut,
       getSession:   authGetSession,
       onChange:     authOnChange,

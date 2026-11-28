@@ -108,6 +108,7 @@
           <button class="icon-btn nav-hamburger" id="navHamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
           </button>`}
+          <button class="nav-signup" data-auth="guest" id="navSignup" type="button">Sign up</button>
           <div class="nav-icons">
             <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">${SVG_SUN}${SVG_MOON}</button>
             ${showBookmark ? `
@@ -127,7 +128,7 @@
                 </div>
                 <a data-auth="guest" href="#" id="menuSignIn">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
-                  Sign in or sign up
+                  Sign in or create an account
                 </a>
                 <a data-auth="user" href="#" id="menuProfile">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -160,6 +161,7 @@
         <a href="index.html" class="${page === "home" ? "is-active" : ""}">Recipes</a>
         <a href="week.html" class="${page === "week" ? "is-active" : ""}">Week</a>
         <a href="learn.html" class="${page === "learn" ? "is-active" : ""}">Learn</a>
+        <a data-auth="guest" href="#" id="mobileSignup">Create a free account</a>
         <a data-auth="user" href="feed.html" class="${page === "feed" ? "is-active" : ""}">Feed</a>
         <a data-auth="user" href="upload.html" class="${page === "upload" ? "is-active" : ""}">Submit</a>
         <a data-auth="admin" href="admin.html" class="${page === "admin" ? "is-active" : ""}">Admin</a>
@@ -218,13 +220,18 @@
             <label for="authEmail">Email</label>
             <input class="form-input" type="email" id="authEmail" required autocomplete="email" />
           </div>
-          <div class="form-field">
+          <div class="form-field" id="fieldPassword">
             <label for="authPassword">Password</label>
             <input class="form-input" type="password" id="authPassword" minlength="6" required autocomplete="current-password" />
           </div>
           <div class="auth-error" id="authError"></div>
           <button type="submit" class="btn btn-primary" id="authSubmit">Sign in</button>
+          <button type="button" class="auth-alt" id="authAlt">Use a password instead</button>
         </form>
+        <div class="auth-sent" id="authSent" hidden role="status">
+          <h3>Check your inbox</h3>
+          <p>We sent a sign-in link to <b id="authSentTo"></b>. Open it on this device and you're in.</p>
+        </div>
         <div class="auth-foot">By continuing you agree to our terms &amp; privacy.</div>
       </div>
     `;
@@ -284,31 +291,97 @@
     if (btn) btn.setAttribute("aria-expanded", !!open);
   }
 
+  /* Where a sign-up started (shared list, weekly email…), so the modal can speak
+     to that moment and the account remembers it. Kept until the next sign-in. */
+  let authCtx = {};
+  const CTX_KEY = "recipy.signupCtx";
+  const HAS_ACCOUNT_KEY = "recipy.hasAccount";
+  function saveCtx(ctx) {
+    authCtx = ctx || {};
+    try {
+      const keep = {};
+      if (authCtx.source) keep.signup_source = authCtx.source;
+      if (authCtx.ref) keep.referred_by = authCtx.ref;
+      if (authCtx.newsletter) keep.newsletter = true;
+      if (Object.keys(keep).length) localStorage.setItem(CTX_KEY, JSON.stringify(keep));
+    } catch (_) {}
+  }
+  function pendingMeta() {
+    try { return JSON.parse(localStorage.getItem(CTX_KEY) || "null") || {}; } catch (_) { return {}; }
+  }
+  function hasAccountHere() {
+    try { return localStorage.getItem(HAS_ACCOUNT_KEY) === "1"; } catch (_) { return false; }
+  }
+  /* After any sign-in (password, Google or email link) copy the pending context
+     onto the account once, without overwriting what is already there. */
+  async function applyPendingMeta(user) {
+    try { localStorage.setItem(HAS_ACCOUNT_KEY, "1"); } catch (_) {}
+    const pending = pendingMeta();
+    const meta = (user && user.user_metadata) || {};
+    const patch = {};
+    if (pending.newsletter && !meta.newsletter) patch.newsletter = true;
+    if (pending.signup_source && !meta.signup_source) patch.signup_source = pending.signup_source;
+    if (pending.referred_by && !meta.referred_by) patch.referred_by = pending.referred_by;
+    try { localStorage.removeItem(CTX_KEY); } catch (_) {}
+    if (Object.keys(patch).length && window.RECIPY?.auth?.updateMeta) {
+      try { await window.RECIPY.auth.updateMeta(patch); } catch (e) { console.warn("signup meta", e); }
+    }
+  }
+
+  /* Email link is the default way in for new accounts (one field, no password);
+     a password stays one tap away, and is the default for "Sign in". */
+  let useLink = true;
+  function setAuthMethod(link) {
+    useLink = !!link;
+    const signin = $("#tabSignin")?.classList.contains("is-active");
+    const fu = $("#fieldUsername"), fd = $("#fieldDisplay"), fp = $("#fieldPassword"), pw = $("#authPassword");
+    if (fp) fp.hidden = useLink;
+    if (pw) { pw.required = !useLink; pw.autocomplete = signin ? "current-password" : "new-password"; }
+    if (fu) fu.hidden = signin || useLink;
+    if (fd) fd.hidden = signin || useLink;
+    const submit = $("#authSubmit");
+    if (submit) submit.textContent = useLink ? "Email me a sign-in link" : (signin ? "Sign in" : "Create account");
+    const alt = $("#authAlt");
+    if (alt) alt.textContent = useLink ? "Use a password instead" : "Email me a link instead";
+  }
+
   function switchAuthTab(mode) {
     const signin = mode === "signin";
     $("#tabSignin")?.classList.toggle("is-active", signin);
     $("#tabSignup")?.classList.toggle("is-active", !signin);
-    const fu = $("#fieldUsername");
-    const fd = $("#fieldDisplay");
-    if (fu) fu.hidden = signin;
-    if (fd) fd.hidden = signin;
-    const submit = $("#authSubmit");
-    if (submit) submit.textContent = signin ? "Sign in" : "Create account";
+    const sent = $("#authSent"), form = $("#authForm");
+    if (sent) sent.hidden = true;
+    if (form) form.hidden = false;
+    setAuthMethod(!signin);
     const title = $("#authTitle");
     const sub = $("#authSub");
-    if (title) title.textContent = signin ? "Welcome back" : "Join Recipy";
+    if (title) title.textContent = signin ? "Welcome back" : (authCtx.title || "Create your free account");
     if (sub) sub.textContent = signin
-      ? "Sign in to save recipes, follow friends and share what you cook."
-      : "Create an account to save recipes, follow cooks and share your own.";
+      ? "Sign in to pick up your saved recipes, week and shopping list."
+      : (authCtx.sub || "Save recipes, plan your week and keep your shopping list on every device.");
   }
 
-  function openAuthModal(mode = "signin") {
+  /* No mode given: people who have signed in on this device before see
+     "Sign in"; everyone else lands on "Create account". */
+  function openAuthModal(mode, ctx) {
+    if (ctx) saveCtx(ctx); else authCtx = {};
     $("#authBackdrop")?.classList.add("open");
     $("#authModal")?.classList.add("open");
     const warn = $("#authConfigWarning");
     if (warn) warn.hidden = !!(window.RECIPY && window.RECIPY.configured);
-    switchAuthTab(mode);
+    switchAuthTab(mode || (hasAccountHere() ? "signin" : "signup"));
     $("#authError")?.classList.remove("show");
+  }
+
+  /* The one-field way in: email → sign-in link → account. */
+  async function joinByEmail(email, ctx) {
+    if (!window.RECIPY || !window.RECIPY.configured) throw new Error("Accounts aren't switched on yet.");
+    saveCtx(ctx);
+    const meta = {};
+    if (ctx && ctx.newsletter) meta.newsletter = true;
+    if (ctx && ctx.source) meta.signup_source = ctx.source;
+    if (ctx && ctx.ref) meta.referred_by = ctx.ref;
+    await window.RECIPY.auth.magicLink(email, meta);
   }
 
   function closeAuthModal() {
@@ -330,10 +403,18 @@
     const submit = $("#authSubmit");
     if (submit) submit.disabled = true;
     try {
+      if (useLink) {
+        await joinByEmail(email, authCtx);
+        $("#authForm").hidden = true;
+        $("#authSentTo").textContent = email;
+        $("#authSent").hidden = false;
+        return;
+      }
       if (mode === "signup") {
         const username = $("#authUsername")?.value.trim().toLowerCase();
         const display = $("#authDisplay")?.value.trim() || username;
-        await window.RECIPY.auth.signUp(email, password, username, display);
+        const p = pendingMeta();
+        await window.RECIPY.auth.signUp(email, password, username, display, p);
         toast("Account created — check your inbox if email confirmation is on.");
       } else {
         await window.RECIPY.auth.signIn(email, password);
@@ -418,7 +499,13 @@
     $("#menuSignIn")?.addEventListener("click", (e) => {
       e.preventDefault();
       openAccountMenu(false);
-      openAuthModal("signin");
+      openAuthModal();
+    });
+    $("#navSignup")?.addEventListener("click", () => openAuthModal("signup", { source: "nav" }));
+    $("#mobileSignup")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      $("#mobileNav")?.classList.remove("open");
+      openAuthModal("signup", { source: "nav" });
     });
     $("#accountBtn")?.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -439,6 +526,7 @@
     $("#tabSignup")?.addEventListener("click", () => switchAuthTab("signup"));
     $("#authForm")?.addEventListener("submit", handleAuthSubmit);
     $("#authGoogleBtn")?.addEventListener("click", handleGoogleSignIn);
+    $("#authAlt")?.addEventListener("click", () => setAuthMethod(!useLink));
     initThemeToggle();
     initNavScroll();
     setHeroIssue();
@@ -481,7 +569,7 @@
     btn.addEventListener("click", () => {
       if (!currentUser) {
         toast("Sign in to see your saved recipes");
-        openAuthModal("signin");
+        openAuthModal();
         return;
       }
       window.location.href = "profile.html?tab=saved";
@@ -494,6 +582,7 @@
     syncThemeForUser(user);
     if (user && window.RECIPY && window.RECIPY.configured) {
       currentProfile = await window.RECIPY.auth.getProfile(user);
+      applyPendingMeta(user);
     }
     applyUserState(currentProfile || (currentUser ? _fallbackProfile(currentUser) : null));
     authListeners.forEach((cb) => {
@@ -559,12 +648,13 @@
     toast,
     openAuthModal,
     closeAuthModal,
+    joinByEmail,
     onAuth(cb) { authListeners.push(cb); cb(currentUser, currentProfile); },
     user() { return currentUser; },
     profile() { return currentProfile; },
     requireAuth(redirectIfGuest) {
       if (currentUser) return Promise.resolve(currentUser);
-      if (window.RECIPY && window.RECIPY.configured) openAuthModal("signin");
+      if (window.RECIPY && window.RECIPY.configured) openAuthModal();
       return new Promise((resolve) => {
         const stop = window.RECIPY?.auth.onChange?.((u) => {
           if (u) { stop && stop(); resolve(u); }
