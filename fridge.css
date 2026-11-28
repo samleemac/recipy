@@ -9,9 +9,7 @@
 .fridge {
   position: relative;
   z-index: 2;
-  background:
-    radial-gradient(120% 140% at 0% 0%, var(--sage-soft) 0%, transparent 55%),
-    var(--bg);
+  background: var(--bg-soft);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
@@ -21,26 +19,25 @@
 .fridge__inner {
   max-width: var(--container);
   margin: 0 auto;
-  padding: 40px 24px 36px;
+  padding: 64px 24px;
   display: grid;
   grid-template-columns: minmax(260px, 0.8fr) 2fr;
-  gap: 40px;
+  gap: 48px;
   align-items: start;
 }
 
 .fridge__eyebrow {
   margin: 0 0 8px;
-  font: 700 11px/1 var(--sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--sage-dark);
+  font: 400 14px/20px var(--sans);
+  color: var(--text-soft);
 }
 
 .fridge__title {
   margin: 0 0 12px;
-  font: 600 clamp(28px, 3vw, 38px)/1.05 var(--serif);
-  letter-spacing: -0.015em;
+  font: 500 clamp(28px, 3vw, 36px)/1.1 var(--serif);
+  letter-spacing: -0.02em;
   color: var(--text);
+  text-wrap: balance;
 }
 
 .fridge__summary {
@@ -50,7 +47,7 @@
   max-width: 34ch;
 }
 
-.fridge__summary strong { color: var(--text); font-weight: 600; }
+.fridge__summary strong { color: var(--text); font-weight: 500; }
 
 .fridge__intro,
 .fridge__picker { min-width: 0; }
@@ -68,7 +65,7 @@
   height: 44px;
   padding: 0 16px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
   font: 400 15px var(--sans);
@@ -82,12 +79,14 @@
   height: 44px;
   padding: 0 20px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 10px;
   background: var(--text);
   color: var(--bg);
-  font: 600 14px var(--sans);
+  font: 500 14px var(--sans);
   cursor: pointer;
+  transition: opacity .15s var(--easing);
 }
+.fridge__add button:hover { opacity: .88; }
 
 .fridge__chips {
   display: flex;
@@ -98,28 +97,28 @@
 .fridge__chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 14px 0 11px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--text);
-  font: 500 14px var(--sans);
+  font: 400 14px var(--sans);
   cursor: pointer;
-  transition: transform .15s ease, background-color .15s ease, border-color .15s ease, color .15s ease;
+  transition: background-color .15s var(--easing), border-color .15s var(--easing), color .15s var(--easing);
 }
 
-.fridge__chip span { font-size: 16px; line-height: 1; }
-
-.fridge__chip:hover { border-color: var(--sage); transform: translateY(-1px); }
+.fridge__chip:hover { border-color: rgba(46, 42, 37, 0.24); }
+[data-theme="dark"] .fridge__chip:hover { border-color: rgba(250, 246, 240, 0.24); }
 
 .fridge__chip.is-on {
-  background: var(--sage);
-  border-color: var(--sage);
-  color: #1f1d14;
-  font-weight: 600;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--cream);
+  padding-right: 12px;
 }
+[data-theme="dark"] .fridge__chip.is-on { background: var(--cream); border-color: var(--cream); color: #1E1B18; }
 
 .fridge__chip.is-on::after {
   content: "";
@@ -131,12 +130,12 @@
 }
 
 .fridge__clear {
-  height: 38px;
+  height: 36px;
   padding: 0 12px;
   border: 0;
   background: none;
-  color: var(--ochre-dark);
-  font: 600 14px var(--sans);
+  color: var(--text-soft);
+  font: 400 14px var(--sans);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -146,16 +145,12 @@
 .fridge-badge {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-top: 12px;
-  padding: 6px 12px 6px 6px;
-  border-radius: var(--radius-pill);
-  background: rgba(20, 17, 14, 0.55);
-  -webkit-backdrop-filter: blur(8px);
-          backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fff;
-  font: 500 12px/1.2 var(--sans);
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text-soft);
+  font: 400 13px/18px var(--sans);
 }
 
 .fridge-badge__meter {
@@ -163,15 +158,16 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
+  color: var(--text);
   background:
-    radial-gradient(closest-side, rgba(20, 17, 14, 0.9) 76%, transparent 78% 100%),
-    conic-gradient(#C9CB7E var(--fill), rgba(255, 255, 255, 0.18) 0);
+    radial-gradient(closest-side, var(--bg) 78%, transparent 80% 100%),
+    conic-gradient(var(--sage-dark) var(--fill), var(--border) 0);
 }
 
-.fridge-badge__meter b { font: 700 11px var(--sans); letter-spacing: -0.02em; }
+.fridge-badge__meter b { font: 500 11px var(--sans); font-variant-numeric: tabular-nums; }
 
 .fridge-badge__text {
   overflow: hidden;
@@ -180,28 +176,18 @@
   -webkit-box-orient: vertical;
 }
 
-.fridge-badge.is-ready {
-  background: rgba(180, 181, 107, 0.92);
-  border-color: transparent;
-  color: #1f1d14;
-  font-weight: 700;
-}
+.fridge-badge.is-ready { color: var(--text); }
 
 .fridge-badge.is-ready .fridge-badge__meter {
-  background: #1f1d14;
-  color: #E9EAC4;
-}
-
-/* Make room for the badge: keep the photo dark enough at the foot */
-.grid.is-fridge .card-overlay {
-  background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.82) 100%);
+  background: var(--sage-dark);
+  color: #fff;
 }
 
 @media (max-width: 860px) {
   .fridge__inner {
     grid-template-columns: 1fr;
     gap: 18px;
-    padding: 28px 18px 24px;
+    padding: 40px 20px;
   }
 
   .fridge__summary { max-width: none; }
@@ -211,9 +197,9 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    margin: 0 -18px;
-    padding: 2px 18px 6px;
-    scroll-padding-inline: 18px;
+    margin: 0 -20px;
+    padding: 2px 20px 4px;
+    scroll-padding-inline: 20px;
   }
 
   .fridge__chips::-webkit-scrollbar { display: none; }
@@ -225,5 +211,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fridge__chip { transition: none; }
-  .fridge__chip:hover { transform: none; }
 }

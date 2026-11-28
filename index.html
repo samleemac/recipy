@@ -119,18 +119,6 @@
       transition: background-color .35s var(--easing), color .35s var(--easing);
     }
 
-    /* Subtle paper-grain on the page */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0.6;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.09  0 0 0 0 0.03  0 0 0 0 0.02  0 0 0 0.5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/></svg>");
-      mix-blend-mode: multiply;
-    }
-    [data-theme="dark"] body::before { mix-blend-mode: screen; opacity: .35; }
 
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; padding: 0; }
@@ -162,7 +150,6 @@
       background: var(--green);
       z-index: 200;
       transition: width .08s linear;
-      box-shadow: 0 0 10px rgba(180, 181, 107, 0.6);
     }
 
     /* ============================================================
@@ -231,7 +218,7 @@
     }
     .logo {
       font-family: var(--serif);
-      font-weight: 800;
+      font-weight: 600;
       letter-spacing: 0.04em;
       font-size: 22px;
       color: #F5EDE0;
@@ -247,37 +234,6 @@
       border-radius: 50%;
       background: var(--orange);
       transform: translateY(-2px);
-      transition: transform .3s var(--easing);
-    }
-    .logo:hover .logo-dot { transform: translateY(-2px) scale(1.4); }
-    .logo.spin .logo-dot { animation: dotSpin 0.6s var(--easing); }
-    @keyframes dotSpin {
-      0%   { transform: translate(0, -2px) scale(1); }
-      50%  { transform: translate(0, -10px) scale(1.8); background: var(--green); }
-      100% { transform: translate(0, -2px) scale(1); background: var(--orange); }
-    }
-    .nav-issue {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font: 600 10px var(--sans);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-soft);
-      padding: 4px 10px;
-      border-radius: 100px;
-      background: rgba(255, 255, 255, 0.09);
-    }
-    .nav-issue .pulse {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 0 0 rgba(180, 181, 107, 0.6);
-      animation: livePulse 2.2s ease-out infinite;
-    }
-    @keyframes livePulse {
-      0%   { box-shadow: 0 0 0 0 rgba(180, 181, 107, 0.55); }
-      70%  { box-shadow: 0 0 0 8px rgba(180, 181, 107, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(180, 181, 107, 0); }
     }
 
     .nav-links {
@@ -603,22 +559,13 @@
       z-index: -2;
       filter: saturate(0.85) brightness(0.9);
     }
+    /* One scrim: darkest behind the headline, lighter where the food is */
     .hero::before {
       content: "";
       position: absolute; inset: 0;
       background:
-        radial-gradient(120% 80% at 30% 40%, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.65) 60%, rgba(0,0,0,0.88) 100%),
-        linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.55));
-      z-index: -1;
-    }
-    .hero::after {
-      content: "";
-      position: absolute; inset: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(circle at 18% 30%, rgba(212,163,115,.20), transparent 32%),
-        radial-gradient(circle at 80% 75%, rgba(180,181,107,.20), transparent 36%);
-      mix-blend-mode: screen;
+        linear-gradient(90deg, rgba(22,19,16,0.86) 0%, rgba(22,19,16,0.62) 48%, rgba(22,19,16,0.40) 100%),
+        linear-gradient(180deg, rgba(22,19,16,0.30) 0%, rgba(22,19,16,0) 30%);
       z-index: -1;
     }
 
@@ -630,32 +577,22 @@
     }
 
     .hero-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font: 500 12px var(--sans);
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: rgba(255, 246, 229, 0.78);
-      margin-bottom: 18px;
-    }
-    .hero-meta::before {
-      content: "";
-      display: inline-block;
-      width: 24px; height: 1px;
-      background: rgba(255, 246, 229, 0.45);
+      display: block;
+      font: 400 15px/20px var(--sans);
+      color: rgba(250, 246, 240, 0.72);
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
     }
 
     .hero-title {
       font-family: var(--serif);
-      font-weight: 600;
+      font-weight: 500;
       font-size: clamp(56px, 10vw, 132px);
       margin: 0;
-      letter-spacing: -0.015em;
-      line-height: 0.98;
+      letter-spacing: -0.02em;
+      line-height: 1;
       position: relative;
       display: inline-block;
-      text-shadow: 0 4px 30px rgba(0,0,0,0.4);
     }
     .hero-title .hand-underline {
       position: absolute;
@@ -778,11 +715,11 @@
       background: var(--bg-soft);
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
-      padding: 26px 24px;
+      padding: 32px 24px;
       scroll-margin-top: 96px;
     }
     .basics-inner {
-      max-width: var(--container);
+      max-width: calc(var(--container) - 48px);
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -794,15 +731,13 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font: 700 10px var(--sans);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--sage-dark);
-      margin-bottom: 6px;
+      font: 400 14px/20px var(--sans);
+      color: var(--text-soft);
+      margin-bottom: 8px;
     }
-    [data-theme="dark"] .basics-intro .basics-tag { color: var(--sage); }
+    .basics-intro .basics-tag svg { display: none; }
     .basics-intro h2 {
-      font: 700 24px/1.15 var(--serif);
+      font: 500 24px/1.15 var(--serif);
       letter-spacing: -0.01em;
       margin: 0 0 4px;
       color: var(--text);
@@ -813,7 +748,7 @@
       align-items: center;
       gap: 5px;
       margin-top: 8px;
-      font: 700 13px var(--sans);
+      font: 500 14px var(--sans);
       color: var(--ochre-dark);
     }
     [data-theme="dark"] .basics-intro .basics-all { color: var(--ochre); }
@@ -831,28 +766,15 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      transition: transform .2s var(--easing), border-color .2s, box-shadow .2s var(--easing);
+      transition: border-color .15s var(--easing);
     }
-    .basics-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--sage);
-      box-shadow: var(--shadow-md);
-    }
-    .basics-card .emoji {
-      font-size: 24px;
-      width: 42px; height: 42px;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--sage-soft);
-      border-radius: 50%;
-      flex: none;
-    }
-    [data-theme="dark"] .basics-card .emoji { background: rgba(162, 164, 92, 0.16); }
+    .basics-card:hover { border-color: rgba(46, 42, 37, 0.24); }
     .basics-card strong {
       display: block;
-      font: 700 14px/1.2 var(--sans);
+      font: 500 14px/1.2 var(--sans);
       color: var(--text);
     }
-    .basics-card small { font: 500 11px var(--sans); color: var(--text-soft); }
+    .basics-card small { font: 400 12px var(--sans); color: var(--text-soft); }
     @media (max-width: 860px) {
       .basics-cards { grid-template-columns: 1fr; width: 100%; }
     }
@@ -884,6 +806,10 @@
       overflow-x: auto;
       scrollbar-width: none;
       flex: 1;
+      /* fade the last pill so it reads as a row that scrolls */
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+              mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+      padding-right: 40px;
     }
     .pills::-webkit-scrollbar { display: none; }
 
@@ -912,7 +838,6 @@
     .pill.is-active {
       color: var(--ink);
       background: var(--green);
-      font-weight: 600;
     }
     [data-theme="dark"] .pill.is-active { color: #1E1B18; } /* ink stays dark on sage in both themes */
     .pill.is-active::after { display: none; }
@@ -950,15 +875,17 @@
       color: var(--text-soft);
       padding-right: 6px;
     }
-    .result-count strong { color: var(--text); font-weight: 700; }
+    .result-count { font-variant-numeric: tabular-nums; }
+    .result-count strong { color: var(--text); font-weight: 500; }
 
     .ctrl {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 14px;
+      height: 36px;
+      padding: 0 14px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-pill);
+      border-radius: 10px;
       font-size: 14px;
       font-weight: 500;
       color: var(--text);
@@ -973,158 +900,92 @@
     /* ============================================================
        Grid
        ============================================================ */
-    .grid-section { padding: 56px 0 24px; position: relative; z-index: 2; }
+    .grid-section { padding: 48px 0 0; position: relative; z-index: 2; }
     .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 28px;
+      gap: 40px 24px;
     }
 
+    /* The photo carries the colour; the words sit on the page below it */
     .card {
       position: relative;
-      border-radius: var(--radius-md);
-      overflow: hidden;
       cursor: pointer;
-      transition: transform .45s var(--easing), box-shadow .45s var(--easing);
       opacity: 0;
-      transform: translateY(16px) rotate(var(--tilt, 0deg));
-      animation: cardIn .6s var(--easing) forwards;
-      background: var(--surface-2);
-    }
-    .card:hover {
-      transform: translateY(-6px) rotate(var(--tilt, 0deg));
-      box-shadow: var(--shadow-lg);
-      z-index: 3;
+      transform: translateY(8px);
+      animation: cardIn .4s var(--easing) forwards;
     }
     .card.is-hidden { display: none; }
     /* After the first paint the grid stops re-animating on filter changes */
     .grid.no-anim .card {
       animation: none;
       opacity: 1;
-      transform: translateY(0) rotate(var(--tilt, 0deg));
+      transform: none;
     }
-    .grid.no-anim .card:hover { transform: translateY(-6px) rotate(var(--tilt, 0deg)); }
 
     .card-link {
       position: absolute;
       inset: 0;
       z-index: 3;
-      border-radius: var(--radius-md);
+      border-radius: 16px;
     }
-    .card-link:focus-visible { outline: 2px solid var(--white); outline-offset: -4px; }
+    .card-link:focus-visible { outline: 2px solid var(--sage-dark); outline-offset: 4px; }
 
     .card-media {
       position: relative;
-      aspect-ratio: 4 / 5;
+      aspect-ratio: 1 / 1;
       overflow: hidden;
-      background: #2a1207;
+      border-radius: 16px;
+      background: var(--surface-2);
     }
     .card-media img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform .35s var(--easing);
+      display: block;
+      transition: transform .5s var(--easing);
     }
-    .card:hover .card-media img { transform: scale(1.04); }
-
-    .card-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg,
-        rgba(0,0,0,0) 30%,
-        rgba(0,0,0,0.30) 60%,
-        rgba(0,0,0,0.78) 100%);
-      pointer-events: none;
-    }
+    .card:hover .card-media img { transform: scale(1.03); }
 
     .card-chips {
       position: absolute;
       top: 12px; left: 12px;
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 4px;
       max-width: calc(100% - 64px);
     }
     .chip {
-      font: 600 11px var(--sans);
-      letter-spacing: 0.02em;
-      padding: 5px 9px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.92);
+      font: 500 12px/16px var(--sans);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(250, 246, 240, 0.94);
       color: var(--ink);
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      backdrop-filter: blur(4px);
-    }
-    .chip svg { width: 12px; height: 12px; }
-    .chip.green { background: var(--sage); color: var(--white); }
-    .chip.vegan { background: var(--sage); color: var(--white); }
-    .chip.veg { background: #A7A95E; color: var(--white); }
-    .chip.protein { background: #C97B5A; color: var(--white); }
-    .chip.breakfast { background: #E0B25C; color: var(--ink); }
-    .chip.light { background: #FFFFFF; color: var(--ink); }
-    .chip.curry { background: #B5613C; color: var(--white); }
-    .chip.pasta { background: #C9A24B; color: var(--ink); }
-    .chip.spicy { background: #A8442E; color: var(--white); }
-    .chip.comfort { background: #9C7C84; color: var(--white); }
-    .chip.quick { background: #2E2A25; color: var(--white); }
-    .chip.mediterranean { background: #8A8F4E; color: var(--white); }
-    .chip.italian { background: #6E7A3A; color: var(--white); }
-    .chip.asian { background: #B0573A; color: var(--white); }
-    .chip.mexican { background: #C87B3D; color: var(--white); }
-    .chip.british { background: #7A5A40; color: var(--white); }
-    /* Soften the brightest chips in dark mode so they don't glare on cards */
-    [data-theme="dark"] .chip.light { background: #3A352F; color: #FAF6F0; }
-    [data-theme="dark"] .chip.breakfast { background: #8A6E39; color: #FAF6F0; }
-    [data-theme="dark"] .chip.pasta { background: #806829; color: #FAF6F0; }
-    .chip.chip-le {
-      background: linear-gradient(135deg, #C9A24B 0%, #E8C56A 50%, #B5853C 100%);
-      color: #2E2A25;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      box-shadow: 0 2px 8px rgba(181, 133, 60, 0.45);
-    }
-    .chip.chip-le svg { width: 13px; height: 13px; }
-
-    .card-cuisine {
-      font: 600 12px var(--sans);
-      padding: 4px 8px;
-      border-radius: var(--radius-pill);
-      background: rgba(0,0,0,0.45);
-      color: var(--white);
-      backdrop-filter: blur(4px);
-      letter-spacing: 0.02em;
     }
 
     .bookmark-btn {
       position: absolute;
-      top: 10px; right: 10px;
+      top: 12px; right: 12px;
       width: 36px; height: 36px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(250, 246, 240, 0.94);
       color: var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform .2s var(--easing), background .2s var(--easing);
+      transition: background-color .15s var(--easing), color .15s var(--easing), transform .15s var(--easing);
       z-index: 4;
     }
-    .bookmark-btn svg { transition: fill .25s var(--easing), stroke .25s var(--easing); }
-    .bookmark-btn:hover { transform: scale(1.08); background: var(--white); }
+    .bookmark-btn svg { transition: fill .15s var(--easing), stroke .15s var(--easing); }
+    .bookmark-btn:hover { background: var(--white); }
+    .bookmark-btn:active { transform: scale(0.96); }
     .bookmark-btn.is-saved {
-      background: var(--green);
-      color: var(--white);
+      background: var(--ink);
+      color: var(--cream);
     }
-    .bookmark-btn.is-saved svg { fill: var(--white); stroke: var(--white); }
-    .bookmark-btn.pulse { animation: bmPulse .55s var(--easing); }
-    @keyframes bmPulse {
-      0%   { transform: scale(1); }
-      35%  { transform: scale(1.35); }
-      70%  { transform: scale(0.92); }
-      100% { transform: scale(1); }
-    }
+    .bookmark-btn.is-saved svg { fill: var(--cream); stroke: var(--cream); }
 
     /* ============================================================
        Plan mode — whole-card selection
@@ -1153,7 +1014,7 @@
       transition: background .25s var(--easing);
     }
     body.plan-mode .card:hover .card-media::before      { background: rgba(0,0,0,0.14); }
-    body.plan-mode .card.is-planned .card-media::before { background: rgba(30,160,75,0.42); }
+    body.plan-mode .card.is-planned .card-media::before { background: rgba(46,42,37,0.48); }
 
     /* Centered plan icon — hidden normally, shown in plan mode */
     .plan-center-icon {
@@ -1162,19 +1023,15 @@
       transform: translate(-50%, -50%);
       z-index: 7; pointer-events: none;
       width: 64px; height: 64px; border-radius: 50%;
-      background: rgba(255,255,255,0.94);
-      color: #111;
+      background: rgba(250,246,240,0.96);
+      color: var(--ink);
       align-items: center; justify-content: center;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.22);
-      transition: transform .2s var(--easing), background .2s;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+      transition: background-color .15s var(--easing), color .15s var(--easing);
     }
     body.plan-mode .plan-center-icon { display: flex; }
-    body.plan-mode .card:hover .plan-center-icon,
-    body.plan-mode .plan-overlay-btn:focus ~ * .plan-center-icon {
-      transform: translate(-50%, -50%) scale(1.13);
-    }
     body.plan-mode .card.is-planned .plan-center-icon {
-      background: var(--green); color: var(--white);
+      background: var(--green); color: var(--ink);
     }
     body.plan-mode .card.is-planned:hover .plan-center-icon {
       background: var(--green-dark);
@@ -1183,10 +1040,10 @@
     /* Quick pop when a card is added/removed from the plan */
     @keyframes planPop {
       0%   { transform: scale(1); }
-      45%  { transform: scale(1.035); }
+      40%  { transform: scale(0.98); }
       100% { transform: scale(1); }
     }
-    .card.plan-pop { animation: planPop .28s var(--easing); }
+    .card.plan-pop { animation: planPop .18s var(--easing); }
 
     /* Old corner button no longer used */
     .plan-card-btn { display: none !important; }
@@ -1197,51 +1054,49 @@
     .plan-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
       z-index: 120;
-      padding: 14px 24px;
-      background: var(--green);
-      color: var(--white);
+      padding: 12px 24px;
+      background: #24211D;
+      color: var(--cream);
+      border-top: 1px solid rgba(250,246,240,0.08);
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
       transform: translateY(100%);
       transition: transform .35s var(--easing);
-      box-shadow: 0 -4px 24px rgba(0,0,0,0.18);
     }
     .plan-bar.show { transform: translateY(0); }
-    .plan-bar-left { font: 600 15px var(--sans); }
-    .plan-bar-left span { opacity: .8; font-weight: 400; font-size: 13px; margin-left: 8px; }
-    .plan-bar-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-    .plan-bar-actions a.plan-bar-btn-week {
-      padding: 9px 18px; border-radius: 100px; font: 600 14px var(--sans);
-      background: rgba(255,255,255,0.2); color: var(--white);
-      display: inline-flex; align-items: center;
-    }
-    .plan-bar-actions a.plan-bar-btn-week:hover { background: rgba(255,255,255,0.3); }
+    .plan-bar-left { font: 500 15px var(--sans); font-variant-numeric: tabular-nums; }
+    .plan-bar-left strong { font-weight: 500; }
+    .plan-bar-left span { color: rgba(250,246,240,0.64); font-weight: 400; font-size: 13px; margin-left: 8px; }
+    .plan-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .plan-bar-actions a.plan-bar-btn-week,
     .plan-bar-actions button {
-      padding: 9px 18px; border-radius: 100px; font: 600 14px var(--sans);
-      transition: background .2s, color .2s;
+      height: 36px; padding: 0 16px; border-radius: 10px; font: 500 14px var(--sans);
+      display: inline-flex; align-items: center;
+      transition: background-color .15s var(--easing), color .15s var(--easing);
     }
-    .plan-bar-btn-list {
-      background: var(--white); color: var(--green);
-    }
-    .plan-bar-btn-list:hover { background: var(--cream); }
+    .plan-bar-actions a.plan-bar-btn-week,
     .plan-bar-btn-cancel {
-      background: rgba(255,255,255,0.2); color: var(--white);
+      background: rgba(250,246,240,0.08); color: var(--cream);
+      box-shadow: inset 0 0 0 1px rgba(250,246,240,0.10);
     }
-    .plan-bar-btn-cancel:hover { background: rgba(255,255,255,0.3); }
+    .plan-bar-actions a.plan-bar-btn-week:hover,
+    .plan-bar-btn-cancel:hover { background: rgba(250,246,240,0.14); }
+    .plan-bar-btn-list { background: var(--cream); color: var(--ink); }
+    .plan-bar-btn-list:hover { background: #fff; }
 
     /* ============================================================
        "Choose recipes" button in filter bar
        ============================================================ */
     .plan-toggle-btn {
       display: inline-flex; align-items: center; gap: 7px;
-      padding: 8px 16px; border-radius: 100px;
-      background: var(--bg-soft); border: 1.5px solid var(--border);
-      color: var(--text); font: 600 13px var(--sans);
-      transition: background .2s, border-color .2s, color .2s;
+      height: 36px; padding: 0 14px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); font: 500 14px var(--sans);
+      transition: background-color .15s var(--easing), border-color .15s var(--easing), color .15s var(--easing);
       white-space: nowrap;
     }
-    .plan-toggle-btn:hover { background: var(--border); }
+    .plan-toggle-btn:hover { background: var(--bg-soft); }
     .plan-toggle-btn.is-active {
-      background: var(--green); border-color: var(--green); color: var(--white);
+      background: var(--ink); border-color: var(--ink); color: var(--cream);
     }
     .plan-toggle-btn svg { flex-shrink: 0; }
 
@@ -1374,57 +1229,46 @@
     }
 
     .card-body {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      padding: 18px 18px 18px;
-      color: var(--white);
+      padding: 16px 4px 0;
+      color: var(--text);
     }
+    .card-meta {
+      margin: 0 0 6px;
+      font: 400 13px/20px var(--sans);
+      color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-meta svg { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; color: var(--text-soft); }
+    .card-meta .sep { margin: 0 6px; opacity: .6; }
     .card-title {
       font-family: var(--serif);
-      font-weight: 600;
+      font-weight: 500;
       font-size: 20px;
-      line-height: 1.2;
-      margin: 0 0 12px;
-      letter-spacing: -0.005em;
-      text-shadow: 0 2px 14px rgba(0,0,0,.45);
+      line-height: 1.25;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+      color: var(--text);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      min-height: 2.5em; /* two lines, so bylines line up across a row */
+      transition: color .15s var(--easing);
     }
-    .author {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .avatar {
-      width: 28px; height: 28px;
-      border-radius: 50%;
-      background: var(--cream);
-      color: var(--green-dark);
-      font-weight: 700;
-      font-size: 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: 0 0 auto;
-      box-shadow: 0 0 0 1.5px rgba(255,255,255,0.4);
-    }
+    .card:hover .card-title { color: var(--sage-dark); }
+    [data-theme="dark"] .card:hover .card-title { color: var(--sage); }
     .author-name {
       display: block;
-      font: 600 13px var(--sans);
-      color: var(--white);
-      line-height: 1.15;
+      font: 400 13px/20px var(--sans);
+      color: var(--text-soft);
     }
-    .author-sub {
-      display: block;
-      font: 500 11px var(--sans);
-      color: rgba(255,255,255,.78);
-      line-height: 1.15;
-    }
+    .author-name b { font-weight: 500; color: var(--text); }
 
     @keyframes cardIn {
-      to { opacity: 1; transform: translateY(0) rotate(var(--tilt, 0deg)); }
+      to { opacity: 1; transform: none; }
     }
 
     /* Empty state */
@@ -1436,7 +1280,7 @@
     }
     .empty-state svg { margin-bottom: 16px; color: var(--green); }
     .empty-state h3 {
-      font: 600 26px/1.2 var(--serif);
+      font: 500 26px/1.2 var(--serif);
       color: var(--text);
       margin: 0 0 8px;
     }
@@ -1446,43 +1290,30 @@
        Pull-out quote
        ============================================================ */
     .pullquote {
-      padding: 80px 24px;
+      padding: 96px 24px;
       text-align: center;
       position: relative;
       z-index: 2;
+      border-top: 1px solid var(--border);
     }
     .pullquote .inner {
-      max-width: 760px;
+      max-width: 720px;
       margin: 0 auto;
       position: relative;
     }
-    .pullquote .quote-mark {
-      width: 60px; height: 50px;
-      color: var(--green);
-      opacity: 0.85;
-      margin: 0 auto 16px;
-    }
     .pullquote blockquote {
       margin: 0;
-      font: italic 500 clamp(28px, 4.2vw, 44px)/1.25 var(--serif);
+      font: 400 clamp(26px, 3.4vw, 36px)/1.3 var(--serif);
       color: var(--text);
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
     }
     .pullquote cite {
       display: block;
-      margin-top: 22px;
-      font: 500 13px var(--sans);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      margin-top: 20px;
+      font: 400 14px var(--sans);
       color: var(--text-soft);
       font-style: normal;
-    }
-
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--border) 30%, var(--border) 70%, transparent);
-      max-width: var(--container);
-      margin: 0 auto;
     }
 
     /* ============================================================
@@ -1492,9 +1323,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 56px 24px 80px;
-      font-weight: 500;
+      gap: 4px;
+      padding: 56px 24px 72px;
+      font-weight: 400;
       color: var(--text);
       flex-wrap: wrap;
       position: relative;
@@ -1508,31 +1339,22 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 50%;
+      border-radius: 10px;
       font-size: 14px;
-      transition: background .2s var(--easing), color .2s var(--easing);
+      font-variant-numeric: tabular-nums;
+      transition: background-color .15s var(--easing), color .15s var(--easing);
+      color: var(--text-soft);
+    }
+    .page-btn:hover { background: var(--bg-soft); color: var(--text); }
+    .page-btn.is-active {
       color: var(--text);
+      font-weight: 500;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1px var(--border);
     }
-    .page-btn:hover { background: var(--bg-soft); }
-    .page-btn.is-active { color: var(--green-dark); font-weight: 700; }
-    .page-btn .scribble {
-      position: absolute;
-      inset: -4px;
-      pointer-events: none;
-      color: var(--green);
-      opacity: 0;
-      transition: opacity .25s var(--easing);
-    }
-    .page-btn.is-active .scribble { opacity: 1; }
-    .page-btn.is-active .scribble path {
-      stroke-dasharray: 200;
-      stroke-dashoffset: 200;
-      animation: drawCircle .8s var(--easing) forwards;
-    }
-    @keyframes drawCircle { to { stroke-dashoffset: 0; } }
 
     .page-btn.nav-btn {
-      border-radius: var(--radius-pill);
+      border-radius: 10px;
       color: var(--text-soft);
       padding: 0 14px;
       gap: 6px;
@@ -1554,8 +1376,9 @@
       width: 100%;
       text-align: center;
       margin-top: 12px;
-      font: 500 13px var(--sans);
+      font: 400 13px var(--sans);
       color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
     }
 
     /* ============================================================
@@ -1591,20 +1414,18 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--green-dark);
-      transition: background .2s var(--easing), color .2s var(--easing), transform .2s var(--easing);
-      box-shadow: var(--shadow-sm);
+      color: var(--text-soft);
+      transition: background-color .15s var(--easing), color .15s var(--easing);
+      box-shadow: inset 0 0 0 1px var(--border);
     }
-    .socials a:hover { background: var(--green); color: var(--white); transform: translateY(-2px); }
+    .socials a:hover { color: var(--text); }
 
     .footer-col h4 {
-      font-family: var(--serif);
-      font-weight: 600;
-      font-size: 18px;
+      font: 500 14px/20px var(--sans);
       color: var(--text);
-      margin: 0 0 18px;
+      margin: 4px 0 16px;
     }
-    .footer-col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .footer-col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
     .footer-col a {
       font-size: 14px;
       color: var(--text-soft);
@@ -1644,25 +1465,23 @@
     .subscribe-form button {
       width: 38px; height: 38px;
       border-radius: 50%;
-      background: var(--ochre);
-      color: var(--white);
+      background: var(--ink);
+      color: var(--cream);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background .3s var(--easing), transform .3s var(--easing), width .35s var(--easing);
+      transition: background-color .15s var(--easing);
       flex: 0 0 auto;
     }
-    .subscribe-form button:hover { background: var(--ochre-dark); transform: translateX(2px); }
-    .subscribe-form.success button {
-      background: var(--ochre);
-      transform: scale(1.05);
-    }
+    .subscribe-form button:hover { background: #000; }
+    [data-theme="dark"] .subscribe-form button { background: var(--cream); color: #1E1B18; }
+    .subscribe-form.success button { background: var(--sage-dark); }
     .subscribe-form.success input { color: transparent; pointer-events: none; }
     .subscribe-form.success::after {
-      content: "Welcome to the table — check your inbox!";
+      content: "Welcome to the table. Check your inbox";
       position: absolute;
       left: 0;
-      font: italic 500 14px var(--serif);
+      font: 400 14px var(--sans);
       color: var(--green-dark);
       padding: 10px 18px;
       pointer-events: none;
@@ -1739,13 +1558,12 @@
        Responsive
        ============================================================ */
     @media (max-width: 1100px) {
-      .nav-issue { display: none; }
       .cmdk-trigger { min-width: 0; }
       .cmdk-trigger .label { display: none; }
     }
 
     @media (max-width: 1024px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; }
       .nav-links { gap: 0; }
       .nav-links a { padding: 8px 12px; }
       .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; padding: 56px 24px 40px; }
@@ -1769,16 +1587,22 @@
       .hero-stats { flex-wrap: wrap; }
       .hero-stats .stat { padding: 8px 16px; border-right: none; }
       .hero-stats .stat + .stat { border-left: 1px solid rgba(255,246,229,0.18); }
-      .pullquote { padding: 56px 20px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+      .pullquote { padding: 64px 20px; }
       .cmdk { padding: 8vh 12px 12px; }
     }
 
     @media (max-width: 640px) {
-      .grid { grid-template-columns: 1fr; gap: 18px; }
-      .card { transform: translateY(16px) !important; }
-      .card:hover { transform: translateY(-4px) !important; }
-      .grid.no-anim .card { transform: translateY(0) !important; }
-      .grid.no-anim .card:hover { transform: translateY(-4px) !important; }
+      .card-media, .card-link { border-radius: 12px; }
+      .card-body { padding: 12px 2px 0; }
+      .card-title { font-size: 17px; margin-bottom: 4px; }
+      .card-meta, .author-name { font-size: 12px; line-height: 16px; }
+      .card-meta { margin-bottom: 4px; }
+      .card-meta svg { display: none; }
+      .card-meta .extra { display: none; }
+      .result-count { display: none; }
+      .card-chips { top: 8px; left: 8px; }
+      .bookmark-btn { top: 8px; right: 8px; width: 32px; height: 32px; }
       .footer-top { grid-template-columns: 1fr; gap: 36px; padding: 48px 20px 32px; }
       .footer-bottom-inner { grid-template-columns: 1fr; text-align: center; gap: 8px; }
       .footer-bottom-inner .right { text-align: center; }
@@ -2006,8 +1830,8 @@
        Gated on html.js so content stays visible if scripts fail. */
     html.js [data-reveal] {
       opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.6s var(--easing), transform 0.6s var(--easing);
+      transform: translateY(12px);
+      transition: opacity 0.5s var(--easing), transform 0.5s var(--easing);
     }
     html.js [data-reveal].is-revealed { opacity: 1; transform: translateY(0); }
     @media (prefers-reduced-motion: reduce) {
@@ -2069,7 +1893,7 @@
 
       <div class="hero-content container tonight" id="tonightHero">
         <div class="tn-left">
-          <div class="hero-meta" id="heroMeta">RECIPY · ISSUE Nº47 · NOVEMBER</div>
+          <div class="hero-meta" id="heroMeta"></div>
           <h1 class="hero-title tn-title">What's for dinner<br><em>tonight?</em></h1>
         </div>
       </div>
@@ -2085,13 +1909,13 @@
       <div class="filter-inner">
         <div class="pills" role="group" aria-label="Filter recipes by category">
           <button class="pill" type="button" aria-pressed="false" data-filter="Breakfast">Breakfast</button>
-          <button class="pill" type="button" aria-pressed="false" data-filter="Light">Light Cuisine</button>
-          <button class="pill" type="button" aria-pressed="false" data-filter="Protein">High Protein</button>
+          <button class="pill" type="button" aria-pressed="false" data-filter="Light">Light</button>
+          <button class="pill" type="button" aria-pressed="false" data-filter="Protein">High protein</button>
           <button class="pill" type="button" aria-pressed="false" data-filter="Veg">Vegetarian</button>
           <button class="pill" type="button" aria-pressed="false" data-filter="Vegan">Vegan</button>
           <button class="pill" type="button" aria-pressed="false" data-filter="Curry">Curry</button>
           <button class="pill" type="button" aria-pressed="false" data-filter="Pasta">Pasta</button>
-          <button class="pill" type="button" aria-pressed="false" data-filter="Quick">Quick (under 30 min)</button>
+          <button class="pill" type="button" aria-pressed="false" data-filter="Quick">Under 30 min</button>
           <button class="pill" type="button" aria-pressed="false" data-filter="Comfort">Comfort</button>
           <button class="pill" type="button" aria-pressed="false" data-filter="Spicy">Spicy</button>
         </div>
@@ -2101,7 +1925,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
             Choose your recipes
           </button>
-          <span class="result-count" id="resultCount">Showing <strong>0</strong> recipes</span>
+          <span class="result-count" id="resultCount"><strong>0</strong> recipes</span>
           <button class="ctrl is-link" type="button" id="clearFilters" hidden>Clear filters</button>
           <div class="sort-dropdown" id="sortDropdown">
             <button class="ctrl" type="button" id="sortBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortMenu">
@@ -2128,28 +1952,14 @@
             <path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"></path>
             <path d="M9 14h6"></path>
           </svg>
-          <h3>The pantry's empty.</h3>
+          <h3>The pantry's empty</h3>
           <p>No recipes match your filters. Try clearing them, or search for something else.</p>
           <button class="ctrl" type="button" id="emptyReset">Reset filters</button>
         </div>
       </div>
     </section>
 
-    <!-- 6. Pull-out quote -->
-    <section class="pullquote" aria-label="Editorial quote" data-reveal>
-      <div class="inner">
-        <svg class="quote-mark" viewBox="0 0 60 50" fill="currentColor" aria-hidden="true">
-          <path d="M2 28 C 2 15, 11 5, 24 5 L 24 14 C 17 14, 12 19, 12 26 L 24 26 L 24 46 L 2 46 Z"></path>
-          <path d="M32 28 C 32 15, 41 5, 54 5 L 54 14 C 47 14, 42 19, 42 26 L 54 26 L 54 46 L 32 46 Z"></path>
-        </svg>
-        <blockquote>Cooking is like love — it should be entered into with abandon, or not at all.</blockquote>
-        <cite>— Harriet Van Horne</cite>
-      </div>
-    </section>
-
-    <div class="divider" aria-hidden="true"></div>
-
-    <!-- 7. Pagination -->
+    <!-- 6. Pagination -->
     <nav class="pagination" aria-label="Pagination">
       <button class="page-btn nav-btn" type="button" aria-label="Previous page" id="prevPage" disabled>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -2163,6 +1973,14 @@
       <div class="page-summary" id="pageSummary"></div>
     </nav>
     </div>
+
+    <!-- 7. Pull-out quote -->
+    <section class="pullquote" aria-label="Editorial quote" data-reveal>
+      <div class="inner">
+        <blockquote>Cooking is like love — it should be entered into with abandon, or not at all.</blockquote>
+        <cite>Harriet Van Horne</cite>
+      </div>
+    </section>
 
     <!-- Master the Basics — Cookery School, at the foot of the page -->
     <section class="basics-banner" aria-label="Cookery School guides" data-reveal>
@@ -2180,19 +1998,15 @@
         </div>
         <div class="basics-cards">
           <a class="basics-card" href="technique.html?slug=how-to-cook-eggs">
-            <span class="emoji" aria-hidden="true">🍳</span>
             <span><strong>Eggs</strong><small>6 methods · 6 min read</small></span>
           </a>
           <a class="basics-card" href="technique.html?slug=how-to-cook-tofu">
-            <span class="emoji" aria-hidden="true">🧊</span>
             <span><strong>Tofu</strong><small>6 methods · 7 min read</small></span>
           </a>
           <a class="basics-card" href="technique.html?slug=how-to-cook-chickpeas">
-            <span class="emoji" aria-hidden="true">🫘</span>
             <span><strong>Chickpeas</strong><small>7 methods · 6 min read</small></span>
           </a>
           <a class="basics-card" href="technique.html?slug=how-to-make-dairy-free-cheese">
-            <span class="emoji" aria-hidden="true">🧀</span>
             <span><strong>Homemade cheese</strong><small>3 cheeses · 8 min read</small></span>
           </a>
         </div>
@@ -2220,7 +2034,7 @@
       </div>
 
       <div class="footer-col">
-        <h4>Enterprise</h4>
+        <h4>Company</h4>
         <ul>
           <li><a href="coming-soon.html">About us</a></li>
           <li><a href="coming-soon.html">Jobs</a></li>
@@ -2309,7 +2123,7 @@
   </aside>
 
   <button class="sl-fab" id="shopFab" type="button" hidden>
-    <span aria-hidden="true">🛒</span> Shopping list <b id="shopFabCount">0</b>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg> Shopping list <b id="shopFabCount">0</b>
   </button>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -2487,22 +2301,19 @@
       grid.innerHTML = list.map(({ recipe: r, idx: i }, cardIndex) => {
         const photoUrl = (r.photo || "").includes("unsplash") ? `${r.photo}?auto=format&fit=crop&w=900&q=72` : (r.photo || fallbackPhoto);
         const role = r.role || "";
-        const delay = (cardIndex * 45) + "ms";
-        const tilt = ((cardIndex % 5) - 2) * 0.3; /* -0.6 → +0.6 deg */
+        const delay = (Math.min(cardIndex, 6) * 50) + "ms";
         const stableId = String(r.id != null ? r.id : i);
         const saved = bookmarks.has(stableId);
-        const primaryTag = r.tags[0];
-        const tagHtml = primaryTag ? tagChip(primaryTag) : "";
-        const cuisineDot = r.cuisine ? `<span class="card-cuisine" aria-hidden="true">${escapeHtml(r.cuisine)}</span>` : "";
+        const diet = r.tags.includes("Vegan") ? "Vegan" : r.tags.includes("Veg") ? "Vegetarian" : "";
+        const metaBits = [difficultyLabel[r.difficulty], diet || r.cuisine].filter(Boolean);
 
         const inPlan = getPlan().has(stableId);
         return `
-          <article class="card ${inPlan ? 'is-planned' : ''}" data-id="${i}" data-recipe-id="${escapeHtml(stableId)}" data-tags="${r.tags.join(',')}" style="animation-delay:${delay}; --tilt:${tilt}deg">
+          <article class="card ${inPlan ? 'is-planned' : ''}" data-id="${i}" data-recipe-id="${escapeHtml(stableId)}" data-tags="${r.tags.join(',')}" style="animation-delay:${delay}">
             <a class="card-link" href="${recipeHref(r, i)}" aria-label="View recipe: ${escapeHtml(r.title)}"></a>
             <button class="plan-overlay-btn" type="button" aria-label="${inPlan ? 'Remove from plan' : 'Add to plan'}" aria-pressed="${inPlan}"></button>
             <div class="card-media">
               <img src="${photoUrl}" onerror="this.onerror=null;this.src='${fallbackPhoto}'" alt="${escapeHtml(r.title)}" loading="lazy" />
-              <div class="card-overlay"></div>
 
               <div class="plan-center-icon" aria-hidden="true">
                 ${inPlan
@@ -2510,31 +2321,21 @@
                   : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`}
               </div>
 
-              <div class="card-chips">
-                ${r.isLimitedEdition ? `<span class="chip chip-le" title="Limited edition recipe"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.3L20 8.1l-4 4 1 5.7L12 15l-5 2.8 1-5.7-4-4 5.6-.8z"></path></svg>Limited Edition</span>` : ""}
-                <span class="chip">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                  ${r.time} min
-                </span>
-                ${tagHtml}
-                ${cuisineDot}
-              </div>
+              ${r.isLimitedEdition ? `<div class="card-chips"><span class="chip" title="Limited edition recipe">Limited edition</span></div>` : ""}
 
               <button class="bookmark-btn ${saved ? 'is-saved' : ''}" data-action="bookmark" aria-label="${saved ? 'Remove from saves' : 'Save recipe'}" aria-pressed="${saved}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
               </button>
 
-              <div class="card-body">
-                <h3 class="card-title">${escapeHtml(r.title)}</h3>
-                <div class="author">
-                  <span class="avatar" aria-hidden="true">${initials(r.author)}</span>
-                  <div>
-                    <span class="author-name">${escapeHtml(r.author)}</span>
-                    <span class="author-sub">${escapeHtml(role)} · ${difficultyLabel[r.difficulty]}</span>
-                  </div>
-                </div>
-                ${window.RecipyFridge ? window.RecipyFridge.cardBadge(r) : ""}
-              </div>
+            </div>
+
+            <div class="card-body">
+              <p class="card-meta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg><span>${r.time} min</span>${metaBits.map((b, k) => `<span class="${k ? "extra" : ""}"><span class="sep" aria-hidden="true">·</span>${escapeHtml(b)}</span>`).join("")}
+              </p>
+              <h3 class="card-title">${escapeHtml(r.title)}</h3>
+              <span class="author-name">By <b>${escapeHtml(r.author)}</b></span>
+              ${window.RecipyFridge ? window.RecipyFridge.cardBadge(r) : ""}
             </div>
           </article>
         `;
@@ -2592,9 +2393,9 @@
     function setHeroIssue() {
       const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
       const now = new Date();
-      const issueNum = 47 + (now.getMonth());
+      const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
       const meta = $("#heroMeta");
-      if (meta) meta.textContent = `RECIPY · ISSUE Nº${issueNum} · ${months[now.getMonth()].toUpperCase()}`;
+      if (meta) meta.textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}`;
     }
 
     function setHeroGreeting() {
@@ -2737,7 +2538,7 @@
       const countEl = $("#resultCount");
       countEl.innerHTML = fridgeOn
         ? `<strong>${visible}</strong> recipes use what you've got`
-        : `Showing <strong>${visible}</strong> of <strong>${total}</strong> recipes`;
+        : visible === total ? `<strong>${total}</strong> recipes` : `<strong>${visible}</strong> of ${total} recipes`;
       $("#recipeGrid").classList.toggle("is-fridge", !!fridgeOn);
 
       $("#emptyState").hidden = visible > 0;
@@ -2760,7 +2561,7 @@
       if (summary) {
         summary.textContent = totalItems === 0
           ? `No recipes match`
-          : `Page ${page} of ${totalPages} · showing ${start}–${end} of ${totalItems} (${recipes.length} total)`;
+          : `${start}–${end} of ${totalItems}`;
       }
 
       if (!container) return;
@@ -2779,16 +2580,11 @@
         }
       }
 
-      const scribbleSvg = `<svg class="scribble" viewBox="0 0 50 50" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M25 5 C 39 4, 46 14, 46 25 C 46 39, 35 47, 24 46 C 9 45, 4 34, 5 22 C 6 12, 14 4, 27 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
-      </svg>`;
-
       container.innerHTML = pages.map(p => {
         if (p === "…") return `<span class="page-ellipsis" aria-hidden="true">…</span>`;
         const isActive = p === page;
         return `<button class="page-btn ${isActive ? 'is-active' : ''}" type="button" data-page="${p}" ${isActive ? 'aria-current="page"' : ''}>
           <span>${p}</span>
-          ${isActive ? scribbleSvg : ""}
         </button>`;
       }).join("");
 
@@ -3636,13 +3432,14 @@
       setHeroPick();
       filterRecipes();
       if (window.RecipyTonight) {
-        const months = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+        const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
         const now = new Date();
         window.RecipyTonight.mount($("#tonightHero"), {
           getRecipes: () => recipes,
           recipeHref,
           fallbackPhoto,
-          metaText: `RECIPY · ISSUE Nº${47 + now.getMonth()} · ${months[now.getMonth()]}`
+          metaText: `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}`
         });
       }
       if (window.RecipyStudio) {

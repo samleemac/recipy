@@ -217,9 +217,9 @@
     const s = summary();
 
     let headline;
-    if (!isActive()) headline = `<strong>Tap what you've got.</strong> We'll show you what you can cook tonight.`;
+    if (!isActive()) headline = `Tap what you've got and we'll show what you can cook tonight.`;
     else if (s.ready) headline = `<strong>You can cook ${s.ready} recipe${s.ready === 1 ? "" : "s"} right now</strong>${s.close ? ` · ${s.close} more need just 1–2 things` : ""}`;
-    else if (s.close) headline = `<strong>${s.close} recipe${s.close === 1 ? "" : "s"} need just 1–2 more things</strong>`;
+    else if (s.close) headline = `<strong>${s.close === 1 ? "1 recipe needs" : `${s.close} recipes need`} just 1–2 more things</strong>`;
     else if (s.any) headline = `<strong>${s.any} recipe${s.any === 1 ? "" : "s"} use what you've got</strong> · add a few more to narrow it down`;
     else headline = `<strong>Nothing matches yet.</strong> Try adding a few more ingredients.`;
 
@@ -228,21 +228,21 @@
     root.innerHTML = `
       <div class="fridge__inner">
         <div class="fridge__intro">
-          <p class="fridge__eyebrow"><span aria-hidden="true">🧺</span> Cook from your kitchen</p>
+          <p class="fridge__eyebrow">Cook from your kitchen</p>
           <h2 class="fridge__title">What have you got in?</h2>
           <p class="fridge__summary" aria-live="polite">${headline}</p>
         </div>
         <div class="fridge__picker">
           <form class="fridge__add" autocomplete="off">
             <label class="sr-only" for="fridgeInput">Add an ingredient you have</label>
-            <input id="fridgeInput" type="text" list="fridgeVocab" placeholder="Add anything… e.g. tahini, leeks" maxlength="30" />
+            <input id="fridgeInput" type="text" list="fridgeVocab" placeholder="Add an ingredient, like tahini" maxlength="30" />
             <datalist id="fridgeVocab">${VOCAB.map(v => `<option value="${esc(v[0])}">`).join("")}</datalist>
             <button type="submit">Add</button>
           </form>
           <div class="fridge__chips" role="group" aria-label="Ingredients you have">
             ${chips.map(label => {
               const on = have.has(label);
-              return `<button type="button" class="fridge__chip${on ? " is-on" : ""}" aria-pressed="${on}" data-ing="${esc(label)}"><span aria-hidden="true">${emojiFor(label)}</span>${esc(label)}</button>`;
+              return `<button type="button" class="fridge__chip${on ? " is-on" : ""}" aria-pressed="${on}" data-ing="${esc(label)}">${esc(label)}</button>`;
             }).join("")}
             ${isActive() ? `<button type="button" class="fridge__clear" data-clear>Clear all</button>` : ""}
           </div>

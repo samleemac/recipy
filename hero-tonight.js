@@ -16,12 +16,12 @@
   ];
 
   const MOODS = [
-    { id: "comfort", label: "Something comforting", short: "Comforting", emoji: "🍲", tags: ["Comfort", "Curry", "Pasta"] },
-    { id: "light", label: "Light & fresh", short: "Light & fresh", emoji: "🥗", tags: ["Light", "Mediterranean"] },
-    { id: "spicy", label: "A bit of heat", short: "Spicy", emoji: "🌶️", tags: ["Spicy", "Curry"] },
-    { id: "protein", label: "High protein", short: "High protein", emoji: "💪", tags: ["Protein"] },
-    { id: "breakfast", label: "Brunch vibes", short: "Brunch", emoji: "🥞", tags: ["Breakfast"] },
-    { id: "any", label: "Surprise me", short: "Surprise me", emoji: "🎲", tags: [] }
+    { id: "comfort", label: "Something comforting", short: "Comforting", tags: ["Comfort", "Curry", "Pasta"] },
+    { id: "light", label: "Light & fresh", short: "Light & fresh", tags: ["Light", "Mediterranean"] },
+    { id: "spicy", label: "A bit of heat", short: "Spicy", tags: ["Spicy", "Curry"] },
+    { id: "protein", label: "High protein", short: "High protein", tags: ["Protein"] },
+    { id: "breakfast", label: "Brunch vibes", short: "Brunch", tags: ["Breakfast"] },
+    { id: "any", label: "Surprise me", short: "Surprise me", tags: [] }
   ];
 
   const DIFF = { 1: "Easy", 2: "Intermediate", 3: "Advanced" };
@@ -112,13 +112,13 @@
         <article class="tn-card tn-card--feature">
           <a class="tn-card-img" href="${href}" tabindex="-1" aria-hidden="true">
             <img src="${esc(photo(r, 900))}" alt="" loading="eager" onerror="this.onerror=null;this.src='${esc(opts.fallbackPhoto || "")}'">
-            ${note ? `<span class="tn-note">${note}</span>` : `<span class="tn-note is-top">Top pick</span>`}
+            ${note ? `<span class="tn-note">${note}</span>` : `<span class="tn-note">Top pick</span>`}
           </a>
           <div class="tn-card-body">
             <h3><a href="${href}">${esc(r.title)}</a></h3>
             <p class="tn-meta">${esc(meta)}${r.author ? ` · ${esc(r.author)}` : ""}</p>
             <a class="tn-cook" href="${href}#timing">${meal().word === "dinner" ? "Cook it tonight" : "Cook this"}
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
           </div>
         </article>`;
@@ -130,7 +130,7 @@
           <strong>${esc(r.title)}</strong>
           <span class="tn-meta">${esc(meta)}${note ? ` · ${note}` : ""}</span>
         </span>
-        <svg class="tn-mini-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        <svg class="tn-mini-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
       </a>`;
   }
 
@@ -146,13 +146,13 @@
     const count = root.querySelector("[data-count]");
     if (count) {
       count.textContent = res.matches > 3
-        ? `${res.matches} recipes fit · showing 3`
+        ? `3 of ${res.matches} that fit`
         : res.matches === 0 ? "Nothing fits exactly, so here are the nearest" : `${res.matches} recipe${res.matches === 1 ? "" : "s"} fit`;
     }
   }
 
   function chips(group, list, current) {
-    return list.map(o => `<button type="button" class="tn-chip${o.id === current ? " is-on" : ""}" aria-pressed="${o.id === current}" data-${group}="${o.id}">${o.emoji ? `<span aria-hidden="true">${o.emoji}</span>` : ""}${esc(o.short || o.label)}</button>`).join("");
+    return list.map(o => `<button type="button" class="tn-chip${o.id === current ? " is-on" : ""}" aria-pressed="${o.id === current}" data-${group}="${o.id}">${esc(o.short || o.label)}</button>`).join("");
   }
 
   function render() {
@@ -173,7 +173,7 @@
           </div>
         </div>
         <p class="tn-alt">
-          <a href="#fridge" data-jump="fridge">🧺 Or start from what's in your fridge</a>
+          <a href="#fridge" data-jump="fridge">Or start from what's in your fridge</a>
           ${n ? `<span class="tn-trust">${n} recipes from real home kitchens</span>` : ""}
         </p>
       </div>
@@ -181,7 +181,7 @@
         <div class="tn-right-head">
           <span class="tn-right-title">Your ${ml.word} shortlist</span>
           <button type="button" class="tn-shuffle" data-shuffle>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
             Shuffle
           </button>
         </div>

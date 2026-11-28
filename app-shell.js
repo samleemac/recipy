@@ -70,7 +70,6 @@
     const isRecipe = page === "recipe";
     const isTechnique = page === "technique";
     const isCrumbPage = isRecipe || isTechnique;
-    const showIssue = page === "home";
     const showCmdk = page === "home" || page === "recipe";
     const showBookmark = page === "home" || page === "recipe";
     const recipeTitle = opts.recipeTitle || "…";
@@ -82,8 +81,7 @@
            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
          </a>
          <a href="index.html" class="logo" aria-label="Recipy home">RECIPY<span class="logo-dot" aria-hidden="true"></span></a>`
-      : `<a href="index.html" class="logo" id="brandLogo" aria-label="Recipy home">RECIPY<span class="logo-dot" aria-hidden="true"></span></a>
-         ${showIssue ? `<span class="nav-issue" id="navIssue" aria-hidden="true"><span class="pulse"></span><span>Nº47 · Live</span></span>` : ""}`;
+      : `<a href="index.html" class="logo" id="brandLogo" aria-label="Recipy home">RECIPY<span class="logo-dot" aria-hidden="true"></span></a>`;
 
     return `
       <nav class="nav" aria-label="Primary">
@@ -103,7 +101,7 @@
           ${showCmdk ? `
           <button class="cmdk-trigger" id="cmdkTrigger" type="button" aria-label="Search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <span class="label">Search…</span>
+            <span class="label">Search</span>
             <span class="kbd" aria-hidden="true"><span id="kbdKey">⌘K</span></span>
           </button>` : ""}
           ${isCrumbPage ? "" : `

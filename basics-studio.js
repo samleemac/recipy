@@ -72,21 +72,18 @@
 
     root.innerHTML = `
       <div class="st-intro">
-        <span class="basics-tag st-tag">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
-          Cookery School
+        <span class="basics-tag st-tag">Cookery School
         </span>
         <h2>Master the basics</h2>
         <p>Pick an ingredient and a method. We'll show you exactly what "done" looks like, and time it for you.</p>
         <div class="st-guides" role="tablist" aria-label="Ingredient">
           ${guides.map((x, i) => `
             <button type="button" role="tab" class="st-guide${i === sel.g ? " is-on" : ""}" aria-selected="${i === sel.g}" data-g="${i}">
-              <span class="st-emoji" aria-hidden="true">${esc(x.icon || "🍽️")}</span>
               <span class="st-guide-text"><strong>${esc(short(x.title))}</strong><small>${(x.methods || []).length} methods · ${esc(x.skillLevel || "Beginner")}</small></span>
             </button>`).join("")}
         </div>
         <a class="basics-all st-all" href="learn.html">See all guides
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </a>
       </div>
 
@@ -135,7 +132,7 @@
             </div>` : `<div class="st-timer is-none"><span class="st-label">Timing</span><p>${esc(d.time)}</p></div>`}
           </div>` : ""}
 
-          ${m.commonMistake ? `<p class="st-mistake"><span aria-hidden="true">⚠️</span> <b>Common mistake:</b> ${esc(m.commonMistake)}</p>` : ""}
+          ${m.commonMistake ? `<p class="st-mistake"><b>Common mistake</b> ${esc(m.commonMistake)}</p>` : ""}
 
           <div class="st-foot">
             <a class="st-full" href="${guideHref}">Full step-by-step guide →</a>
