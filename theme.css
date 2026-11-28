@@ -49,7 +49,7 @@
   --bg:        #FAF6F0;
   --bg-soft:   #F2ECE2;
   --text:      #2E2A25;
-  --text-soft: #7A7265;
+  --text-soft: #6E665A;
   --border:    #E6DFD5;
   --cream:     #FAF6F0;
   --green:     var(--sage);
@@ -265,6 +265,11 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--serif); font-weight: 700; letter-
 .nav-week:hover,
 .nav-week.is-active { background: rgba(255, 255, 255, 0.14); color: #F5EDE0; }
 
+/* The nav bar is dark in both themes, so its quieter text is set here
+   rather than from the page's --text-soft (which is dark in light mode). */
+.nav .cmdk-trigger, .nav .cmdk-trigger svg { color: rgba(245, 237, 224, 0.74); }
+.nav .cmdk-trigger .kbd { color: rgba(245, 237, 224, 0.8); font-weight: 500; }
+
 /* Guest "Sign up": a quiet text button beside the icons, desktop only */
 .nav-signup {
   display: inline-flex;
@@ -272,13 +277,13 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--serif); font-weight: 700; letter-
   height: 36px;
   padding: 0 14px;
   border-radius: 10px;
-  background: var(--cream);
-  color: var(--ink);
+  background: #FAF6F0;
+  color: #2E2A25;
   font: 500 14px var(--sans);
   white-space: nowrap;
   transition: background-color .15s var(--easing);
 }
-.nav-signup:hover { background: #fff; }
+.nav-signup:hover { background: #fff; color: #2E2A25; }
 @media (max-width: 900px) { .nav-signup { display: none !important; } }
 
 .nav-crumb {
@@ -433,7 +438,7 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--serif); font-weight: 700; letter-
 .nav .account-menu,
 .app-nav .account-menu {
   --text: #2E2A25;
-  --text-soft: #7A7265;
+  --text-soft: #6E665A;
   --bg-soft: #F2ECE2;
   --border: #E6DFD5;
   background: #FFFFFF;

@@ -188,9 +188,11 @@
     const m = MEALS.find(x => x[0] === meal);
     return { day: day, dayLabel: d ? d[1] : day, meal: meal, mealLabel: m ? m[1] : meal };
   }
-  function placedMessage(placed) {
+  function placedMessage(placed, id) {
     if (!placed) return "This week is full. Open your week and drag the meal onto a slot.";
-    return "Added to " + placed.dayLabel + " " + placed.mealLabel.toLowerCase();
+    const n = id != null ? mealsFor(id) : 0;
+    return "Added to " + placed.dayLabel + " " + placed.mealLabel.toLowerCase() +
+      (n > 1 ? `. Shopping list now covers ${n} meals of it` : "");
   }
 
   function assignments(start, id) {
@@ -204,13 +206,42 @@
     return out;
   }
 
+  /* How many slots a recipe fills in the week being planned. The shopping
+     list multiplies that recipe's ingredients by this (one meal = one
+     batch at the chosen servings). */
+  function mealsFor(id) { return assignments(focusMonday(), id).length; }
+  function mealsTotal() {
+    const slots = getSlots(focusMonday());
+    return DAYS.reduce((n, [day]) => n + MEALS.filter(([meal]) => slots[day][meal]).length, 0);
+  }
+  const SERVINGS_KEY = "recipy.planservings";
+  function perMealServings(id, recipe) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SERVINGS_KEY) || "{}");
+      if (saved[String(id)] !== undefined) return saved[String(id)];
+    } catch (e) {}
+    return (recipe && recipe.baseServings) || 2;
+  }
+  /* Item count of the shopping list as it stands (needs shopping-list.js) */
+  function listCount() {
+    if (!window.RecipyShop) return null;
+    const ents = planIds().map(id => {
+      const recipe = findRecipe(id);
+      return recipe ? { recipe, servings: perMealServings(id, recipe) * Math.max(1, mealsFor(id)) } : null;
+    }).filter(Boolean);
+    try { return window.RecipyShop.build(ents, window.RecipyShop.getExtras()).aisles.reduce((n, a) => n + a.items.length, 0); }
+    catch (e) { return null; }
+  }
+
   window.RecipyWeek = {
     DAYS: DAYS,
     MEALS: MEALS,
     addToShoppingList: addToShoppingList,
     placeNext: placeNext,
     placedMessage: placedMessage,
-    findRecipe: findRecipe
+    findRecipe: findRecipe,
+    mealsFor: mealsFor,
+    mealsTotal: mealsTotal
   };
 
   /* ---------- week page ---------- */
@@ -279,8 +310,8 @@
     const chips = planned.length ? planned.map(r => {
       const where = assignments(focus, r.id);
       const note = where.length
-        ? where.slice(0, 2).map(w => w.short + " " + w.mealLabel.toLowerCase()).join(", ") + (where.length > 2 ? "…" : "")
-        : "Drag onto a day";
+        ? `${where.length} meal${where.length === 1 ? "" : "s"} · ` + where.slice(0, 2).map(w => w.short + " " + w.mealLabel.toLowerCase()).join(", ") + (where.length > 2 ? "…" : "")
+        : "Not in the week yet";
       return `
         <article class="wk-chip" data-from="tray" data-id="${esc(r.id)}">
           ${r.photo ? `<img src="${esc(photo(r))}" alt="" />` : `<span class="wk-ph" aria-hidden="true"></span>`}
@@ -302,6 +333,10 @@
           <p class="wk-lead">${count ? count + (count === 1 ? " meal" : " meals") + " planned." : "Nothing planned yet."} Drag a recipe from your shopping list into breakfast, lunch, dinner, dessert or snacks.</p>
         </div>
         <div class="wk-switch">
+          <a class="wk-list-link" href="index.html#shopping">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg>
+            Shopping list${listCount() ? ` <span class="wk-list-count">${listCount()}</span>` : ""}
+          </a>
           <button type="button" id="weekPrev" aria-label="Previous week">←</button>
           <button type="button" id="weekThis"${focus === thisMonday() ? " hidden" : ""}>This week</button>
           <button type="button" id="weekNext" aria-label="Next week">→</button>
@@ -316,7 +351,12 @@
       </section>
       <div class="wk-scroll" id="weekScroll">
         <div class="wk-board" role="grid" aria-label="Meal plan">${`<div class="wk-corner"></div>` + heads + rows}</div>
-      </div>`;
+      </div>
+      ${count ? `
+      <div class="wk-summary" role="status" aria-live="polite">
+        <span><b>${count} meal${count === 1 ? "" : "s"}</b> planned${listCount() ? ` · your shopping list has <b>${listCount()} items</b> to cover them` : ""}</span>
+        <a href="index.html#shopping">Open shopping list</a>
+      </div>` : ""}`;
 
     const nextScroll = document.getElementById("weekScroll");
     if (nextScroll) nextScroll.scrollLeft = keep;
@@ -343,7 +383,7 @@
       btn.addEventListener("click", () => {
         const recipe = findRecipe(btn.dataset.add);
         const placed = placeNext(btn.dataset.add, recipe);
-        toast(placedMessage(placed));
+        toast(placedMessage(placed, btn.dataset.add));
         render();
       });
     });
@@ -442,6 +482,11 @@
       slots[day][meal] = id;
     }
     saveSlots(focus, slots);
+    if (el.dataset.from !== "slot") {
+      const n = mealsFor(id);
+      const d = DAYS.find(x => x[0] === day), m = MEALS.find(x => x[0] === meal);
+      toast(`Added to ${d ? d[1] : day} ${m ? m[1].toLowerCase() : meal}` + (n > 1 ? `. Shopping list now covers ${n} meals of it` : ""));
+    }
     render();
   }
 

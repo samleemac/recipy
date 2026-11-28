@@ -64,6 +64,9 @@
 .sl-recipes .shop-serving-row { border-top: 1px solid var(--border); padding: 8px 0; flex-wrap: wrap; }
 .sl-week { flex: none; height: 32px; padding: 0 10px; border-radius: 8px; background: transparent; color: var(--text-soft); font: 400 13px var(--sans); white-space: nowrap; transition: background-color .15s var(--easing), color .15s var(--easing); }
 .sl-week:hover { background: var(--bg-soft); color: var(--text); }
+.shop-serving-title small.sl-meals { display: block; margin-top: 2px; font: 400 12px var(--sans); color: var(--text-soft); white-space: normal; font-variant-numeric: tabular-nums; }
+.sl-week-link { display: block; padding: 12px 0 14px; border-top: 1px solid var(--border); font: 500 14px var(--sans); color: var(--text); }
+.sl-week-link:hover { color: var(--sage-dark); }
 .sl-thumb { flex: none; width: 36px; height: 36px; border-radius: 8px; background: var(--border) center / cover no-repeat; }
 .sl-recipes .shop-stepper-btn { width: 32px; height: 32px; }
 

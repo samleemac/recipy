@@ -55,7 +55,7 @@
       source: "shared-list",
       ref: from || "",
       title: "Plan your own week, free",
-      sub: `${from ? from + " plans" : "This list was planned"} with Recipy. Pick recipes for the week, get one shopping list sorted by aisle, and keep it on every device.`
+      sub: `${from ? from + " plans" : "This list was planned"} with Recipy. Pick recipes for the week and get one shopping list sorted by aisle, ready to send to your phone.`
     });
   }
 
@@ -87,7 +87,8 @@
     const all = list.aisles.flatMap(a => a.items);
     const done = all.filter(i => checked.has(i.key)).length;
     const pct = all.length ? Math.round(done / all.length * 100) : 0;
-    sub.textContent = `${all.length} item${all.length === 1 ? "" : "s"} · ${ents.length} recipe${ents.length === 1 ? "" : "s"}`;
+    const mealsPlanned = !shared && window.RecipyWeek && window.RecipyWeek.mealsTotal ? window.RecipyWeek.mealsTotal() : 0;
+    sub.textContent = `${all.length} item${all.length === 1 ? "" : "s"} · ${ents.length} recipe${ents.length === 1 ? "" : "s"}` + (mealsPlanned ? ` · ${mealsPlanned} meal${mealsPlanned === 1 ? "" : "s"} in your week` : "");
 
     body.innerHTML = `
       ${shared ? `
@@ -113,14 +114,18 @@
         ${ents.map(e => `
           <div class="shop-serving-row">
             <span class="sl-thumb" style="${e.recipe.photo ? `background-image:url(${esc(/unsplash\.com/.test(e.recipe.photo) ? e.recipe.photo + "?auto=format&fit=crop&w=120&q=60" : e.recipe.photo)})` : ""}" aria-hidden="true"></span>
-            <span class="shop-serving-title">${esc(tidyTitle(e.recipe.title))}</span>
-            <button type="button" class="sl-week" data-week="${esc(e.recipe.id)}">Add to week</button>
-            <div class="shop-serving-stepper">
+            <span class="shop-serving-title">
+              ${esc(tidyTitle(e.recipe.title))}
+              ${e.meals > 1 ? `<small class="sl-meals">${e.perMeal} per meal × ${e.meals} meals = ${e.servings} servings</small>` : ""}
+            </span>
+            ${shared ? "" : `<button type="button" class="sl-week" data-week="${esc(e.recipe.id)}" title="Put it in the next free slot of your week">${e.meals ? `In week ×${e.meals}` : "Add to week"}</button>`}
+            <div class="shop-serving-stepper" title="Servings per meal">
               <button class="shop-stepper-btn" data-serv="${esc(e.id)}" data-dir="-1" aria-label="Fewer servings of ${esc(tidyTitle(e.recipe.title))}" type="button">−</button>
-              <span class="shop-stepper-val">${e.servings}</span>
+              <span class="shop-stepper-val">${e.perMeal != null ? e.perMeal : e.servings}</span>
               <button class="shop-stepper-btn" data-serv="${esc(e.id)}" data-dir="1" aria-label="More servings of ${esc(tidyTitle(e.recipe.title))}" type="button">+</button>
             </div>
           </div>`).join("")}
+        ${shared ? "" : `<a class="sl-week-link" href="week.html">${mealsPlanned ? "Open your week" : "Plan these across your week"} →</a>`}
       </details>
 
       ${!shared ? `
@@ -163,7 +168,7 @@
       ${shared && isGuest() ? `
         <section class="sl-invite" aria-label="Plan your own week">
           <h3>Plan your own week, free</h3>
-          <p>Pick the recipes you fancy and Recipy merges them into one shopping list like this, sorted by aisle and ready to send. A free account keeps your week and list on every device.</p>
+          <p>Pick the recipes you fancy and Recipy merges them into one shopping list like this, sorted by aisle and ready to send. A free account saves your recipes and cooking notes on every device.</p>
           <button type="button" class="sl-invite-btn" data-invite>Plan your own week free</button>
         </section>` : ""}`;
 
@@ -339,14 +344,15 @@
         const ent = entries().find(x => x.recipe && String(x.recipe.id) === String(id));
         window.RecipyWeek.addToShoppingList(id);
         const placed = window.RecipyWeek.placeNext(id, ent && ent.recipe);
-        host.toast(window.RecipyWeek.placedMessage(placed));
+        host.toast(window.RecipyWeek.placedMessage(placed, id));
+        render();
         return;
       }
       const sv = t.closest("[data-serv]");
       if (sv) {
         const ent = entries().find(x => String(x.id) === sv.dataset.serv);
         if (!ent) return;
-        const n = Math.max(1, Math.min(20, ent.servings + parseInt(sv.dataset.dir, 10)));
+        const n = Math.max(1, Math.min(20, (ent.perMeal != null ? ent.perMeal : ent.servings) + parseInt(sv.dataset.dir, 10)));
         if (shared) ent.servings = n; else host.setServings(ent.id, n);
         const open = !!$(".sl-recipes[open]", modal);
         render();

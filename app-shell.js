@@ -92,6 +92,7 @@
               ${navLink("index.html", "Recipes", "home", page)}
               ${navLink("week.html", "Week", "week", page)}
               ${navLink("learn.html", "Learn", "learn", page)}
+              ${navLink("help.html", "Help", "help", page)}
               <li data-auth="user">${innerNavLink("feed.html", "Feed", "feed", page)}</li>
               <li data-auth="user">${innerNavLink("upload.html", "Submit", "upload", page)}</li>
               <li data-auth="admin">${innerNavLink("admin.html", "Admin", "admin", page)}</li>
@@ -138,6 +139,10 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle></svg>
                   Feed
                 </a>
+                <a href="help.html">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                  How Recipy works
+                </a>
                 <a data-auth="user" href="upload.html">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                   Upload a recipe
@@ -161,6 +166,7 @@
         <a href="index.html" class="${page === "home" ? "is-active" : ""}">Recipes</a>
         <a href="week.html" class="${page === "week" ? "is-active" : ""}">Week</a>
         <a href="learn.html" class="${page === "learn" ? "is-active" : ""}">Learn</a>
+        <a href="help.html" class="${page === "help" ? "is-active" : ""}">Help</a>
         <a data-auth="guest" href="#" id="mobileSignup">Create a free account</a>
         <a data-auth="user" href="feed.html" class="${page === "feed" ? "is-active" : ""}">Feed</a>
         <a data-auth="user" href="upload.html" class="${page === "upload" ? "is-active" : ""}">Submit</a>
@@ -357,8 +363,8 @@
     const sub = $("#authSub");
     if (title) title.textContent = signin ? "Welcome back" : (authCtx.title || "Create your free account");
     if (sub) sub.textContent = signin
-      ? "Sign in to pick up your saved recipes, week and shopping list."
-      : (authCtx.sub || "Save recipes, plan your week and keep your shopping list on every device.");
+      ? "Sign in to pick up your saved recipes and cooking notes."
+      : (authCtx.sub || "Save recipes, keep your cooking notes and follow cooks you like, on every device.");
   }
 
   /* No mode given: people who have signed in on this device before see

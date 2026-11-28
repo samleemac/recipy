@@ -4,6 +4,29 @@
    hob, low glare, one action at a time.
    ============================================================ */
 .cookmode.is-flow {
+  /* Cook mode is always the dark kitchen canvas, whatever the page theme.
+     Re-point the site tokens here so every component inside it (the
+     language-learning view, notes, chips) reads light-on-dark too. */
+  --bg: #16130F;
+  --bg-soft: #211C16;
+  --surface: #211C16;
+  --surface-2: #2A241D;
+  --border: rgba(245, 237, 224, 0.14);
+  --text: #F5EDE0;
+  --text-soft: rgba(245, 237, 224, 0.66);
+  --green: #C9CB7E;
+  --green-dark: #C9CB7E;
+  --green-soft: rgba(201, 203, 126, 0.14);
+  --sage: #C9CB7E;
+  --sage-dark: #C9CB7E;
+  --sage-soft: rgba(201, 203, 126, 0.14);
+  --ochre-dark: #E3B07C;
+  --ochre-soft: rgba(227, 176, 124, 0.14);
+  --blue: #C9CB7E;
+  --blue-soft: rgba(201, 203, 126, 0.12);
+  --light-blue: rgba(201, 203, 126, 0.12);
+  --shadow-color: 0, 0, 0;
+  color-scheme: dark;
   --cf-bg: #16130F;
   --cf-bg-2: #211C16;
   --cf-line: rgba(245, 237, 224, 0.12);

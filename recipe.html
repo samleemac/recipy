@@ -48,7 +48,7 @@
       --bg: #FAF6F0;
       --bg-soft: #F2ECE2;        /* warm cream */
       --text: #2E2A25;
-      --text-soft: #7A7265;
+      --text-soft: #6E665A;
       --surface: #FFFFFF;
       --surface-2: #F5EFE6;      /* subtle warm tint */
       --border: #E6DFD5;
@@ -107,8 +107,8 @@
       -moz-osx-font-smoothing: grayscale;
       transition: background-color .35s var(--easing), color .35s var(--easing);
     }/* ============================================================
-       Limited edition overlays — scattered photo-real waving flags (NL)
-       or tiled pattern (ES). Faint opacity so content stays readable.
+       Limited edition overlays — scattered waving flags for the edition's
+       language (NL, ES). Faint opacity so content stays readable.
        ============================================================ */
     .edition-flag-field {
       position: fixed;
@@ -137,22 +137,6 @@
     .edition-flag-piece.f9 { width: min(260px, 30vw); bottom: 38%; left: 28%; transform: rotate(8deg); }
     [data-theme="dark"] .edition-flag-piece { opacity: 0.16; }
 
-    body.edition-es::after {
-      content: "";
-      position: fixed;
-      inset: -12%;
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0.22;
-      background-repeat: repeat;
-    }
-    /* Spanish — tiled pattern, ready for a future photo asset */
-    body.edition-es::after {
-      background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Cg transform='translate(32 48) rotate(-9 70 40)'%3E%3Crect width='140' height='47' fill='%23AA151B'/%3E%3Crect width='140' height='47' y='47' fill='%23F1BF00'/%3E%3Crect width='140' height='46' y='94' fill='%23AA151B'/%3E%3C/g%3E%3Cg transform='translate(300 100) rotate(14 95 45)'%3E%3Crect width='190' height='63' fill='%23AA151B'/%3E%3Crect width='190' height='64' y='63' fill='%23F1BF00'/%3E%3Crect width='190' height='63' y='127' fill='%23AA151B'/%3E%3C/g%3E%3Cg transform='translate(80 360) rotate(-6 80 42)'%3E%3Crect width='160' height='53' fill='%23AA151B'/%3E%3Crect width='160' height='54' y='53' fill='%23F1BF00'/%3E%3Crect width='160' height='53' y='107' fill='%23AA151B'/%3E%3C/g%3E%3C/svg%3E");
-      background-size: 520px 520px;
-      background-position: 0 0;
-    }
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; padding: 0; }
     img { display: block; max-width: 100%; }
@@ -525,6 +509,45 @@
     .r-macro-value { font: 500 16px var(--serif); color: var(--text); }
     .r-macro-value small { font: 500 12px var(--sans); color: var(--text-soft); margin-left: 4px; }
 
+    /* ---- Start again ---- */
+    .r-steps-meta { display: inline-flex; align-items: center; gap: 16px; }
+    .r-reset {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 32px; padding: 0 10px; border-radius: 8px;
+      font: 400 14px var(--sans); color: var(--text-soft);
+      transition: background-color .15s var(--easing), color .15s var(--easing);
+    }
+    .r-reset:hover { background: var(--bg-soft); color: var(--text); }
+    .r-reset[hidden] { display: none; }
+    .r-resume {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap;
+      margin: 0 0 24px; padding: 16px 20px;
+      border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+      font: 400 15px/1.5 var(--sans); color: var(--text-soft);
+    }
+    .r-resume[hidden] { display: none; }
+    .r-resume strong { display: block; font: 500 16px var(--sans); color: var(--text); }
+    .r-resume-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .r-resume-actions button { height: 40px; padding: 0 16px; border-radius: 10px; font: 500 14px var(--sans); transition: background-color .15s var(--easing), opacity .15s var(--easing); }
+    .r-resume-keep { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+    .r-resume-keep:hover { background: var(--bg-soft); }
+    .r-resume-fresh { background: var(--text); color: var(--bg); }
+    .r-resume-fresh:hover { opacity: .9; }
+    .toast.toast-action { display: inline-flex; align-items: center; gap: 16px; padding-right: 8px; pointer-events: auto; }
+    /* keep messages clear of the floating Save / Print / Cook mode bar */
+    body:has(.r-fab.show) .toasts { bottom: 92px; }
+    .toast.toast-action button { height: 32px; padding: 0 12px; border-radius: 8px; background: rgba(255,255,255,0.12); color: inherit; font: 500 14px var(--sans); }
+    .toast.toast-action button:hover { background: rgba(255,255,255,0.2); }
+    .cook-resume { max-width: 560px; margin: 12vh auto 0; text-align: center; padding: 0 24px; }
+    .cook-resume h2 { font: 500 clamp(32px, 5vw, 48px)/1.1 var(--serif); letter-spacing: -0.02em; margin: 0 0 12px; color: var(--text); }
+    .cook-resume p { font: 400 17px/1.55 var(--sans); color: var(--text-soft); margin: 0 0 32px; }
+    .cook-resume-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .cook-resume-actions button { height: 48px; padding: 0 20px; border-radius: 12px; font: 500 15px var(--sans); }
+    .cook-resume-fresh { background: #C9CB7E; color: #1B1A12; }
+    .cook-resume-keep { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+    .cook-reset-link { display: block; margin: 24px auto 0; font: 400 14px var(--sans); color: var(--text-soft); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border); }
+    .cook-reset-link:hover { color: var(--text); }
+
     /* ---- Chef's note ---- */
     .r-note { max-width: 720px; margin: 0 auto; padding: 0 0 0 20px; border-left: 2px solid var(--sage); position: relative; }
     [data-theme="dark"] .r-note { border-color: var(--sage); }
@@ -799,13 +822,7 @@
     }
 
     /* Cook mode language lens block */
-    .cookmode-language-lens {
-      margin-top: 20px;
-      padding: 16px;
-      background: linear-gradient(135deg, rgba(180, 181, 107, 0.10), rgba(212, 163, 115, 0.08));
-      border-radius: var(--radius-md);
-      border-left: 4px solid var(--ochre);
-    }
+    .cookmode-language-lens { margin-top: 20px; padding: 16px 20px; background: var(--bg-soft); border-radius: 12px; border-left: 2px solid var(--ochre); }
     .cookmode-language-lens-label {
       font: 400 13px var(--sans);
       letter-spacing: 0;
@@ -816,11 +833,7 @@
       gap: 6px;
     }
     [data-theme="dark"] .cookmode-language-lens-label { color: var(--ochre); }
-    .cookmode-language-lens h3 {
-      font: 600 18px var(--serif);
-      color: var(--text);
-      margin: 0 0 8px;
-    }
+    .cookmode-language-lens h3 { font: 500 18px var(--serif); color: var(--text); margin: 0 0 8px; }
     .cookmode-language-lens p {
       font: 400 15px var(--sans);
       color: var(--text-soft);
@@ -829,29 +842,12 @@
     }
 
     /* Cook mode learning toggle button */
-    .cookmode-learn-toggle {
-      position: absolute;
-      top: 12px;
-      right: 50px;
-      padding: 6px 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-pill);
-      font: 600 11px var(--sans);
-      color: var(--text-soft);
-      cursor: pointer;
-      transition: background .15s var(--easing), color .15s var(--easing), border-color .15s var(--easing);
-      z-index: 5;
-    }
+    .cookmode-learn-toggle { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; margin-right: 8px; background: transparent; border: 1px solid var(--border); border-radius: 999px; font: 500 13px var(--sans); color: var(--text-soft); cursor: pointer; flex: none; transition: background-color .15s var(--easing), color .15s var(--easing), border-color .15s var(--easing); }
     .cookmode-learn-toggle:hover {
       background: var(--bg-soft);
       color: var(--text);
     }
-    .cookmode-learn-toggle.is-active {
-      background: var(--green);
-      border-color: var(--green);
-      color: white;
-    }
+    .cookmode-learn-toggle.is-active { background: var(--green); border-color: var(--green); color: #1B1A12; }
     .cookmode-learn-toggle[hidden] { display: none; }
 
     /* Bilingual ingredient chips in cook mode */
@@ -867,14 +863,8 @@
     [data-theme="dark"] .cookmode-ing-target { color: var(--ochre); }
 
     /* Hero learn button */
-    .r-btn.learn-dutch-btn {
-      background: linear-gradient(135deg, var(--ochre), var(--ochre-dark));
-      color: white;
-      border: none;
-    }
-    .r-btn.learn-dutch-btn:hover {
-      filter: brightness(1.1);
-    }
+    .r-btn.learn-dutch-btn { background: #E3B07C; color: #1B1A12; border: none; }
+    .r-btn.learn-dutch-btn:hover { background: #EBC193; }
     .r-btn.learn-dutch-btn[hidden] { display: none; }
 
     /* Steps */
@@ -957,7 +947,7 @@
       font: 500 14px/1.5 var(--serif);
       color: var(--text);
     }
-    .r-step-tip strong { font-style: normal; font-family: var(--sans); font-weight: 400; font-size: 13px; letter-spacing: 0; color: var(--blue); display: block; margin-bottom: 4px; }
+    .r-step-tip strong { font-style: normal; font-family: var(--sans); font-weight: 500; font-size: 13px; letter-spacing: 0; color: var(--text); display: block; margin-bottom: 4px; }
 
     /* Steps progress indicator (sticky to right side on wide screens) */
     .r-steps-header {
@@ -969,8 +959,7 @@
       font: 500 13px var(--sans);
       color: var(--text-soft);
     }
-    .r-steps-progress strong { color: var(--green-dark); font-weight: 500; }
-    [data-theme="dark"] .r-steps-progress strong { color: var(--green); }
+    .r-steps-progress strong { color: var(--text); font-weight: 500; }
 
     /* ---- Equipment ---- */
     .r-equipment {
@@ -1768,8 +1757,7 @@
             Share
           </button>
           <button class="r-btn learn-dutch-btn" id="heroLearnDutch" hidden>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-            Learn Dutch
+            <span class="learn-label">Learn</span>
           </button>
           <button class="r-btn lang-toggle" id="langToggle" hidden aria-label="Switch recipe language">
             <span class="lang-toggle-label">Language</span>
@@ -1868,6 +1856,17 @@
         <!-- Cookery School cross-link (shown when an ingredient matches a technique guide) -->
         <div id="guideCrosslink" hidden></div>
 
+        <div class="r-resume" id="resumeBanner" hidden role="status">
+          <div>
+            <strong>Making it again?</strong>
+            <span id="resumeText"></span>
+          </div>
+          <div class="r-resume-actions">
+            <button type="button" class="r-resume-keep" id="resumeKeep">Keep my ticks</button>
+            <button type="button" class="r-resume-fresh" id="resumeFresh">Start again</button>
+          </div>
+        </div>
+
         <div class="r-method">
           <!-- Sticky ingredients -->
           <aside class="r-ingredients" id="ingredientsBox">
@@ -1891,7 +1890,13 @@
           <div>
             <div class="r-steps-header">
               <h3>Instructions</h3>
-              <span class="r-steps-progress"><strong id="stepsDone">0</strong> / <span id="stepsTotal">10</span> steps</span>
+              <span class="r-steps-meta">
+                <button type="button" class="r-reset" id="resetProgress" hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  Start again
+                </button>
+                <span class="r-steps-progress"><strong id="stepsDone">0</strong> / <span id="stepsTotal">10</span> steps</span>
+              </span>
             </div>
             <div class="r-steps" id="stepsList"></div>
           </div>
@@ -2118,6 +2123,18 @@
     }
     function initials(name) { return name.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase(); }
 
+    function toastAction(msg, label, fn) {
+      const c = $("#toasts");
+      const el = document.createElement("div");
+      el.className = "toast toast-action";
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button">${escapeHtml(label)}</button>`;
+      el.querySelector("button").addEventListener("click", () => { fn(); el.remove(); });
+      c.appendChild(el);
+      requestAnimationFrame(() => el.classList.add("show"));
+      setTimeout(() => el.classList.remove("show"), 6000);
+      setTimeout(() => el.remove(), 6600);
+    }
+
     function toast(msg) {
       const c = $("#toasts");
       const el = document.createElement("div");
@@ -2181,13 +2198,21 @@
     /* Limited edition / language variants */
     let variantsByLang = {};      /* { en: recipeObj, nl: recipeObj, … } */
     let currentLang = "en";
-    const LANG_NAMES = { en: "English", nl: "Nederlands" };
-    const LANG_FLAGS = { en: "🇬🇧", nl: "🇳🇱" };
+    const LANG_NAMES = { en: "English", nl: "Nederlands", es: "Español" };
+    const LANG_FLAGS = { en: "🇬🇧", nl: "🇳🇱", es: "🇪🇸" };
+    /* Language names in English, for "Learn Dutch" / "Spanish lens" */
+    const LANG_EN = { en: "English", nl: "Dutch", es: "Spanish" };
+    /* What the toggle says, in the language it switches to */
+    const LANG_VIEW = { en: "View in English", nl: "Bekijk in het Nederlands", es: "Ver en español" };
 
     /* ============================================================
        Language Learning Mode (Limited Edition only)
        ============================================================ */
-    const LEARNING_TARGET = "nl";  // Target language for learning (Dutch for v1)
+    /* The language you're learning is whichever non-English edition this
+       limited edition has (Dutch for the muffins, Spanish for the pasta salad). */
+    function learningTarget() {
+      return Object.keys(variantsByLang).find(l => l !== "en" && LEARNING_VOCAB[l]) || null;
+    }
     let learningMode = false;      // Is learning layer enabled?
 
     /* Dutch muffin vocabulary dictionary */
@@ -2224,6 +2249,51 @@
         "goudbruin": { en: "golden brown", type: "adjective" },
         "papieren vormpjes": { en: "paper liners", type: "noun" },
         "afkoelen": { en: "cool down", type: "verb" }
+      },
+      es: {
+        "pasta": { en: "pasta", type: "ingredient" },
+        "garbanzos": { en: "chickpeas", type: "ingredient" },
+        "alubias": { en: "white beans", type: "ingredient" },
+        "legumbres": { en: "pulses (beans & chickpeas)", type: "noun" },
+        "pimentón ahumado": { en: "smoked paprika", type: "ingredient" },
+        "ajo": { en: "garlic", type: "ingredient" },
+        "orégano": { en: "oregano", type: "ingredient" },
+        "sal": { en: "salt", type: "ingredient" },
+        "pimienta": { en: "pepper", type: "ingredient" },
+        "aceite de oliva": { en: "olive oil", type: "ingredient" },
+        "espinacas": { en: "spinach", type: "ingredient" },
+        "pepino": { en: "cucumber", type: "ingredient" },
+        "cebolla morada": { en: "red onion", type: "ingredient" },
+        "tomates cherry": { en: "cherry tomatoes", type: "ingredient" },
+        "aceitunas": { en: "olives", type: "ingredient" },
+        "perejil": { en: "parsley", type: "ingredient" },
+        "tofu sedoso": { en: "silken tofu", type: "ingredient" },
+        "limón": { en: "lemon", type: "ingredient" },
+        "zumo": { en: "juice", type: "noun" },
+        "levadura nutricional": { en: "nutritional yeast", type: "ingredient" },
+        "mostaza": { en: "mustard", type: "ingredient" },
+        "agua": { en: "water", type: "ingredient" },
+        "aliño": { en: "dressing", type: "noun" },
+        "horno": { en: "oven", type: "noun" },
+        "bandeja": { en: "tray", type: "noun" },
+        "bol": { en: "bowl", type: "noun" },
+        "cazo": { en: "saucepan", type: "noun" },
+        "batidora": { en: "blender", type: "noun" },
+        "precalienta": { en: "preheat", type: "verb" },
+        "escurre": { en: "drain", type: "verb" },
+        "mezcla": { en: "mix / toss", type: "verb" },
+        "asa": { en: "roast", type: "verb" },
+        "cuece": { en: "boil / cook", type: "verb" },
+        "tritura": { en: "blend", type: "verb" },
+        "vierte": { en: "pour", type: "verb" },
+        "añade": { en: "add", type: "verb" },
+        "sirve": { en: "serve", type: "verb" },
+        "prueba": { en: "taste", type: "verb" },
+        "crujientes": { en: "crispy", type: "adjective" },
+        "doradas": { en: "golden", type: "adjective" },
+        "al dente": { en: "with a little bite", type: "adjective" },
+        "minutos": { en: "minutes", type: "time" },
+        "al gusto": { en: "to taste", type: "phrase" }
       }
     };
 
@@ -2232,7 +2302,7 @@
       return recipe && 
              recipe.isLimitedEdition && 
              variantsByLang.en && 
-             variantsByLang[LEARNING_TARGET];
+             variantsByLang[learningTarget()];
     }
 
     /* Get the learning pair: base (English) and target language recipes */
@@ -2240,7 +2310,7 @@
       if (!isLearningAvailable()) return null;
       return {
         base: variantsByLang.en,
-        target: variantsByLang[LEARNING_TARGET]
+        target: variantsByLang[learningTarget()]
       };
     }
 
@@ -2273,6 +2343,10 @@
       learningMode = typeof force === "boolean" ? force : !learningMode;
       if (learningMode === wasOn) return;
       
+      // Learning reads the English recipe with the edition's language as the lens,
+      // so switch the page to English when it's showing the translation.
+      if (learningMode && currentLang !== "en" && variantsByLang.en) setLanguage("en");
+
       // Persist preference per recipe
       const storageKey = `recipy.learning.${recipeKey}`;
       if (learningMode) {
@@ -2296,13 +2370,16 @@
     function syncLearningControls() {
       const available = isLearningAvailable();
       
-      // Hero "Learn Dutch" button
+      // "Learn Dutch" / "Learn Spanish" buttons (hero + floating bar)
+      const t = learningTarget();
+      const learnLabel = t ? `${LANG_FLAGS[t] || ""} Learn ${LANG_EN[t] || t}` : "";
       const heroLearnBtn = $("#heroLearnDutch");
-      if (heroLearnBtn) heroLearnBtn.hidden = !available;
-      
-      // FAB "Learn Dutch" button  
+      if (heroLearnBtn) {
+        heroLearnBtn.hidden = !available;
+        const l = heroLearnBtn.querySelector(".learn-label"); if (l) l.textContent = learnLabel;
+      }
       const fabLearnBtn = $("#fabLearnDutch");
-      if (fabLearnBtn) fabLearnBtn.hidden = !available;
+      if (fabLearnBtn) { fabLearnBtn.hidden = !available; fabLearnBtn.textContent = learnLabel; }
       
       // Cook mode learning toggle
       const cmLearningToggle = $("#cookmodeLearnToggle");
@@ -2327,7 +2404,7 @@
     }
 
     /* Find vocabulary words in text and return matches */
-    function findVocabInText(text, lang = LEARNING_TARGET) {
+    function findVocabInText(text, lang = learningTarget()) {
       const vocab = LEARNING_VOCAB[lang];
       if (!vocab || !text) return [];
       const lowerText = text.toLowerCase();
@@ -2341,7 +2418,7 @@
     }
 
     /* Render vocabulary chips HTML */
-    function renderVocabChips(text, lang = LEARNING_TARGET) {
+    function renderVocabChips(text, lang = learningTarget()) {
       const matches = findVocabInText(text, lang);
       if (!matches.length) return "";
       return `
@@ -2432,6 +2509,9 @@
       return Object.keys(variantsByLang);
     }
 
+    /* Waving-flag artwork per edition language */
+    const EDITION_FLAGS = { nl: "assets/nl-flag-wave.png", es: "assets/es-flag-wave.png" };
+
     /* Paint (or clear) the limited-edition flag overlay for a language. */
     function applyEditionOverlay(lang) {
       const field = $("#editionFlagField");
@@ -2440,7 +2520,10 @@
       if (field) field.hidden = true;
       if (recipe.isLimitedEdition && lang && lang !== "en") {
         document.body.classList.add(`edition-${lang}`);
-        if (lang === "nl" && field) field.hidden = false;
+        if (EDITION_FLAGS[lang] && field) {
+          field.querySelectorAll("img").forEach(img => { if (img.getAttribute("src") !== EDITION_FLAGS[lang]) img.src = EDITION_FLAGS[lang]; });
+          field.hidden = false;
+        }
       }
     }
 
@@ -2485,7 +2568,7 @@
       }
       // Toggle to "the other" language (first one that isn't current).
       const target = langs.find(l => l !== currentLang) || langs[0];
-      const label = `${LANG_FLAGS[target] || "🌐"} ${target === "en" ? "View in English" : "Bekijk in het " + (LANG_NAMES[target] || target)}`;
+      const label = `${LANG_FLAGS[target] || ""} ${LANG_VIEW[target] || LANG_NAMES[target] || target}`;
       if (heroBtn) {
         heroBtn.hidden = false;
         heroBtn.dataset.target = target;
@@ -2494,7 +2577,7 @@
       if (fabBtn) {
         fabBtn.hidden = false;
         fabBtn.dataset.target = target;
-        fabBtn.querySelector(".fab-lang-label").textContent = `${LANG_FLAGS[target] || "🌐"} ${LANG_NAMES[target] || target}`;
+        fabBtn.querySelector(".fab-lang-label").textContent = `${LANG_FLAGS[target] || ""} ${LANG_NAMES[target] || target}`;
       }
     }
 
@@ -2546,7 +2629,8 @@
       $("#authorPhoto").textContent = initials(r.author);
       $("#authorRole").textContent = "About the cook";
       $("#authorBio").textContent = (r.role && r.role.length > 40) ? r.role : authorBio(r);
-      $("#rByRole").textContent = (r.role && r.role.length <= 40) ? r.role : "";
+      const byRole = $("#rByRole");
+      if (byRole) byRole.textContent = (r.role && r.role.length <= 40) ? r.role : "";
       // Set author profile links
       const authorUrl = r.authorUsername 
         ? `profile.html?u=${encodeURIComponent(r.authorUsername)}`
@@ -2575,7 +2659,7 @@
         if (r.createdAt) {
           dateEl.textContent = new Date(r.createdAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
           const sub = dateEl.closest(".r-byline-sub");
-          if (sub && !($("#rByRole")?.textContent || "").trim()) sub.innerHTML = `Published <span id="rDate">${escapeHtml(dateEl.textContent)}</span>`;
+          if (sub && !($("#rByRole")?.textContent || "").trim()) sub.innerHTML = `<span id="rByRole" hidden></span>Published <span id="rDate">${escapeHtml(dateEl.textContent)}</span>`;
         } else {
           /* No real date — drop the "Published …" placeholder rather than lie */
           const sub = dateEl.closest(".r-byline-sub");
@@ -2775,7 +2859,7 @@
                 const targetGroup = pair.target.ingredientGroups?.[gi];
                 const targetItem = targetGroup?.items?.[ii];
                 if (targetItem && targetItem.text !== item.text) {
-                  dutchLabel = `<span class="ingredient-translation">🇳🇱 ${escapeHtml(targetItem.text)}</span>`;
+                  dutchLabel = `<span class="ingredient-translation">${LANG_FLAGS[learningTarget()] || ""} ${escapeHtml(targetItem.text)}</span>`;
                 }
               }
               return `
@@ -2803,7 +2887,7 @@
           const key = li.dataset.key;
           const checked = new Set(JSON.parse(localStorage.getItem(STORAGE_INGREDIENTS) || "[]"));
           if (checked.has(key)) checked.delete(key); else checked.add(key);
-          localStorage.setItem(STORAGE_INGREDIENTS, JSON.stringify([...checked]));
+          saveProgress(STORAGE_INGREDIENTS, JSON.stringify([...checked]));
           const isDone = checked.has(key);
           li.classList.toggle("is-done", isDone);
           li.setAttribute("aria-checked", isDone);
@@ -2851,7 +2935,7 @@
           if (targetStep) {
             dutchPreview = `
               <div class="step-translation-preview">
-                <div class="step-translation-label">🇳🇱 Dutch Lens</div>
+                <div class="step-translation-label">${LANG_FLAGS[learningTarget()] || ""} ${LANG_EN[learningTarget()] || ""} lens</div>
                 <div class="step-translation-title">${escapeHtml(targetStep.title)}</div>
                 <div class="step-translation-desc">${escapeHtml(targetStep.desc.substring(0, 120))}${targetStep.desc.length > 120 ? '…' : ''}</div>
               </div>
@@ -2888,7 +2972,7 @@
           const done = new Set(JSON.parse(localStorage.getItem(STORAGE_STEPS) || "[]"));
           const willMark = !done.has(i);
           if (willMark) done.add(i); else done.delete(i);
-          localStorage.setItem(STORAGE_STEPS, JSON.stringify([...done]));
+          saveProgress(STORAGE_STEPS, JSON.stringify([...done]));
           step.classList.toggle("is-done", willMark);
           btn.setAttribute("aria-pressed", willMark);
           btn.setAttribute("aria-label", willMark ? "Mark step incomplete" : "Mark step complete");
@@ -2902,6 +2986,79 @@
     function updateStepsProgress() {
       const done = new Set(JSON.parse(localStorage.getItem(STORAGE_STEPS) || "[]"));
       $("#stepsDone").textContent = done.size;
+      syncResetControl();
+    }
+
+    /* ============================================================
+       Start again — untick everything for a fresh cook
+       Ticks are stamped with the time, so coming back hours later
+       offers a clean slate instead of a half-ticked recipe.
+       ============================================================ */
+    const STALE_AFTER_MS = 3 * 60 * 60 * 1000;
+    function progressKey() { return `recipy.progressAt.${recipeKey}`; }
+    function saveProgress(key, value) {
+      localStorage.setItem(key, value);
+      try { localStorage.setItem(progressKey(), String(Date.now())); } catch (e) {}
+      syncResetControl();
+    }
+    function readSet(key) { try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); } catch (e) { return new Set(); } }
+    function progressCounts() { return { ings: readSet(STORAGE_INGREDIENTS).size, steps: readSet(STORAGE_STEPS).size }; }
+    function hasProgress() { const c = progressCounts(); return c.ings + c.steps > 0; }
+    function isStaleProgress() {
+      if (!hasProgress()) return false;
+      const at = parseInt(localStorage.getItem(progressKey()) || "0", 10);
+      return !at || Date.now() - at > STALE_AFTER_MS;
+    }
+    function agoText(ms) {
+      const at = new Date(ms), now = new Date();
+      const days = Math.round((new Date(now.toDateString()) - new Date(at.toDateString())) / 864e5);
+      const time = at.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
+      if (days === 0) return `earlier today at ${time}`;
+      if (days === 1) return `yesterday`;
+      if (days < 7) return `on ${at.toLocaleDateString("en-GB", { weekday: "long" })}`;
+      return `on ${at.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
+    }
+    function syncResetControl() {
+      const btn = $("#resetProgress");
+      if (btn) btn.hidden = !hasProgress();
+    }
+    function resetProgress(opts = {}) {
+      const before = { ings: localStorage.getItem(STORAGE_INGREDIENTS), steps: localStorage.getItem(STORAGE_STEPS), at: localStorage.getItem(progressKey()) };
+      localStorage.removeItem(STORAGE_INGREDIENTS);
+      localStorage.removeItem(STORAGE_STEPS);
+      localStorage.removeItem(progressKey());
+      if (window.RecipyCook && window.RecipyCook.invalidate) window.RecipyCook.invalidate();
+      renderIngredients();
+      renderSteps();
+      updateStepsProgress();
+      hideResumeBanner();
+      if (opts.quiet) return;
+      toastAction("Everything unticked. Ready for a fresh start", "Undo", () => {
+        if (before.ings) localStorage.setItem(STORAGE_INGREDIENTS, before.ings);
+        if (before.steps) localStorage.setItem(STORAGE_STEPS, before.steps);
+        if (before.at) localStorage.setItem(progressKey(), before.at);
+        renderIngredients(); renderSteps(); updateStepsProgress();
+      });
+    }
+    function hideResumeBanner() { const b = $("#resumeBanner"); if (b) b.hidden = true; }
+    function initResume() {
+      $("#resetProgress")?.addEventListener("click", () => resetProgress());
+      const banner = $("#resumeBanner");
+      if (banner && isStaleProgress()) {
+        const c = progressCounts();
+        const at = parseInt(localStorage.getItem(progressKey()) || "0", 10);
+        const bits = [];
+        if (c.ings) bits.push(`${c.ings} ingredient${c.ings === 1 ? "" : "s"}`);
+        if (c.steps) bits.push(`${c.steps} step${c.steps === 1 ? "" : "s"}`);
+        $("#resumeText").textContent = `You ticked off ${bits.join(" and ")}${at ? " " + agoText(at) : " last time"}.`;
+        banner.hidden = false;
+        $("#resumeFresh").addEventListener("click", () => resetProgress());
+        $("#resumeKeep").addEventListener("click", () => {
+          try { localStorage.setItem(progressKey(), String(Date.now())); } catch (e) {}
+          hideResumeBanner();
+        });
+      }
+      syncResetControl();
     }
 
     /* ============================================================
@@ -3220,7 +3377,7 @@
             const targetGroup = pair.target.ingredientGroups?.[ing.groupIdx];
             const targetItem = targetGroup?.items?.[ing.itemIdx];
             if (targetItem && targetItem.text !== ing.text) {
-              targetText = `<span class="cookmode-ing-target">🇳🇱 ${escapeHtml(targetItem.text)}</span>`;
+              targetText = `<span class="cookmode-ing-target">${LANG_FLAGS[learningTarget()] || ""} ${escapeHtml(targetItem.text)}</span>`;
             }
           }
           return `<button class="cookmode-ing-chip ${targetText ? 'cookmode-ing-bilingual' : ''}" type="button" data-chip-idx="${idx}" aria-pressed="false">
@@ -3259,7 +3416,7 @@
           const vocabChipsHtml = renderVocabChips(targetStep.title + " " + targetStep.desc);
           dutchLensHtml = `
             <div class="cookmode-language-lens">
-              <div class="cookmode-language-lens-label">🇳🇱 Dutch Lens</div>
+              <div class="cookmode-language-lens-label">${LANG_FLAGS[learningTarget()] || ""} ${LANG_EN[learningTarget()] || ""} lens</div>
               <h3>${escapeHtml(targetStep.title)}</h3>
               <p>${escapeHtml(targetStep.desc)}</p>
               ${vocabChipsHtml}
@@ -3353,6 +3510,27 @@
     }
 
     function openCookMode() {
+      if (isStaleProgress()) { showCookResumeChoice(); return; }
+      startCookMode();
+    }
+    function showCookResumeChoice() {
+      const c = progressCounts();
+      const el = $("#cookmodeStep");
+      el.innerHTML = `
+        <div class="cook-resume">
+          <h2>Starting fresh?</h2>
+          <p>Some of this recipe is still ticked from last time (${c.ings} ingredient${c.ings === 1 ? "" : "s"}, ${c.steps} step${c.steps === 1 ? "" : "s"}).</p>
+          <div class="cook-resume-actions">
+            <button type="button" class="cook-resume-fresh" data-fresh>Start again</button>
+            <button type="button" class="cook-resume-keep" data-keep>Carry on where I left off</button>
+          </div>
+        </div>`;
+      $("#cookmode").classList.add("open");
+      document.body.style.overflow = "hidden";
+      el.querySelector("[data-fresh]").addEventListener("click", () => { resetProgress({ quiet: true }); startCookMode(); });
+      el.querySelector("[data-keep]").addEventListener("click", () => { try { localStorage.setItem(progressKey(), String(Date.now())); } catch (e) {} hideResumeBanner(); startCookMode(); });
+    }
+    function startCookMode() {
       cook.i = 0;
       if (window.RecipyCook) window.RecipyCook.invalidate();
       renderCookmodeStep();
@@ -3373,7 +3551,7 @@
       const i = cook.i;
       const done = new Set(JSON.parse(localStorage.getItem(STORAGE_STEPS) || "[]"));
       done.add(String(i));
-      localStorage.setItem(STORAGE_STEPS, JSON.stringify([...done]));
+      saveProgress(STORAGE_STEPS, JSON.stringify([...done]));
       const stepEl = $(`.r-step[data-step="${i}"]`);
       if (stepEl) {
         stepEl.classList.add("is-done");
@@ -3423,8 +3601,10 @@
               <button class="cook-skip-btn" id="cookSkipBtn" type="button">All done</button>
             </div>
           `}
+          <button type="button" class="cook-reset-link" id="cookResetBtn">Untick everything for next time</button>
         </div>
       `;
+      $("#cookResetBtn").addEventListener("click", () => { resetProgress({ quiet: true }); toast("All unticked for next time"); $("#cookResetBtn").hidden = true; });
 
       if (recipeReady) bindCookPublishHandlers();
       else $("#cookSkipBtn").addEventListener("click", closeCookMode);
@@ -3643,7 +3823,7 @@
             if (li) { li.click(); return; }
             let set; try { set = new Set(JSON.parse(localStorage.getItem(STORAGE_INGREDIENTS) || "[]")); } catch (e) { set = new Set(); }
             if (set.has(key)) set.delete(key); else set.add(key);
-            localStorage.setItem(STORAGE_INGREDIENTS, JSON.stringify([...set]));
+            saveProgress(STORAGE_INGREDIENTS, JSON.stringify([...set]));
           }
         });
         if (window.RecipyNotes) {
@@ -3740,7 +3920,6 @@
                 <div class="cmdk-item-title">Enter Cook Mode</div>
                 <div class="cmdk-item-sub">Focus on one step at a time</div>
               </div>
-              <span class="cmdk-item-meta">C</span>
             </button>
           </div>` : "";
 
@@ -3844,9 +4023,12 @@
         if (e.key === "/" && !typing) { e.preventDefault(); cmdk.open(); return; }
         if (cmdk.isOpen()) return;
         if ($("#cookmode").classList.contains("open")) return;
-        if ((e.key === "c" || e.key === "C") && !typing) { openCookMode(); }
-        else if ((e.key === "d" || e.key === "D") && !typing && !e.metaKey && !e.ctrlKey) { $("#themeToggle").click(); }
-        else if ((e.key === "s" || e.key === "S") && !typing && !e.metaKey && !e.ctrlKey) { $("#heroSave").click(); }
+        /* Single-letter shortcuts only fire without a modifier, so they never
+           shadow the system ones (Cmd/Ctrl+C copy, Cmd+S, Cmd+D…).
+           Cook mode has no letter shortcut: open it from the button or search. */
+        if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "d" || e.key === "D") { $("#themeToggle").click(); }
+        else if (e.key === "s" || e.key === "S") { $("#heroSave").click(); }
       });
     }
 
@@ -3898,6 +4080,7 @@
       syncSaveButtons();
       updateBookmarkBadge();
       initCookMode();
+      initResume();
       initLangToggle();
       initLearningToggle();
       initCmdk();

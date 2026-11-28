@@ -44,7 +44,7 @@
       --bg-soft: #F2ECE2;
       --bg-grain: rgba(46, 42, 37, 0.035);
       --text: #2E2A25;
-      --text-soft: #7A7265;
+      --text-soft: #6E665A;
       --surface: #FFFFFF;
       --surface-2: #F2ECE2;
       --border: #E6DFD5;
@@ -1528,7 +1528,7 @@
     }
     .nav .account-menu {
       --text: #2E2A25;
-      --text-soft: #7A7265;
+      --text-soft: #6E665A;
       --bg-soft: #F2ECE2;
       --border: #E6DFD5;
       background: #FFFFFF;
@@ -1866,8 +1866,8 @@
       <div class="join-inner">
         <div class="join-copy">
           <p class="join-kicker">Free account</p>
-          <h2 id="joinTitle">Your week and shopping list, on every device</h2>
-          <p>Save recipes, plan Monday to Sunday and open your list on your phone in the shop. Plus one email a week with seasonal menus and the recipes the community is loving.</p>
+          <h2 id="joinTitle">Your recipes and cooking notes, wherever you cook</h2>
+          <p>Save recipes, keep private notes on how each one went, follow cooks you like and share what you make. Plus one email a week with seasonal menus and the recipes the community is loving.</p>
         </div>
         <form class="join-form" id="joinForm" novalidate>
           <label class="join-label" for="joinEmail">Email</label>
@@ -1955,9 +1955,9 @@
         <h4>Learn</h4>
         <ul>
           <li><a href="learn.html">Cooking Basics</a></li>
-          <li><a href="coming-soon.html">How it works</a></li>
-          <li><a href="coming-soon.html">Become a Creator</a></li>
-          <li><a href="coming-soon.html">FAQ</a></li>
+          <li><a href="help.html">How it works</a></li>
+          <li><a href="help.html#submit">Submit a recipe</a></li>
+          <li><a href="help.html#account">FAQ</a></li>
           <li><a href="learn.html">Info and Guides</a></li>
           <li><a href="coming-soon.html">Blog</a></li>
           <li><a href="coming-soon.html">Contact</a></li>
@@ -2843,7 +2843,12 @@
 
       if (window.RecipyShopUI) {
         window.RecipyShopUI.mount({
-          planEntries: () => [...getPlan()].map(id => ({ id, recipe: recipeByPlanId(id), servings: getServingsForRecipe(id) })),
+          /* servings for the list = servings per meal × meals in the week (at least one) */
+          planEntries: () => [...getPlan()].map(id => {
+            const perMeal = getServingsForRecipe(id);
+            const meals = window.RecipyWeek ? window.RecipyWeek.mealsFor(id) : 0;
+            return { id, recipe: recipeByPlanId(id), perMeal, meals, servings: perMeal * Math.max(1, meals) };
+          }),
           setServings: (id, n) => setServingsForRecipe(id, n),
           checked: getShopChecked,
           saveChecked: saveShopChecked,
@@ -2864,6 +2869,10 @@
         const decoded = listParam && window.RecipyShop.decode(listParam);
         if (decoded && window.RecipyShopUI.openShared(decoded, recipes)) {
           openShoppingList();
+        } else if (location.hash === "#shopping") {
+          /* linked from the Week page */
+          openShoppingList();
+          history.replaceState(null, "", location.pathname + location.search);
         }
       }
 
@@ -3294,8 +3303,10 @@
         if (cmdK) { e.preventDefault(); cmdk.isOpen() ? cmdk.close() : cmdk.open(); return; }
         if (e.key === "/" && !typing) { e.preventDefault(); cmdk.open(); return; }
         if (cmdk.isOpen()) return;
-        if ((e.key === "b" || e.key === "B") && !typing) { window.location.href = "profile.html?tab=saved"; }
-        else if ((e.key === "d" || e.key === "D") && !typing && !e.metaKey && !e.ctrlKey) { $("#themeToggle").click(); }
+        /* Letter shortcuts never fire with a modifier (Cmd+B, Ctrl+D… stay the browser's) */
+        if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "b" || e.key === "B") { window.location.href = "profile.html?tab=saved"; }
+        else if (e.key === "d" || e.key === "D") { $("#themeToggle").click(); }
       });
     }
 

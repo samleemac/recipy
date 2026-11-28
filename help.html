@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>How Recipy works — Recipy</title>
+  <meta name="description" content="A step-by-step guide to Recipy: finding recipes, cook mode, shopping lists, planning your week, Cookery School, your account and submitting your own recipes." />
+  <meta name="theme-color" content="#B4B56B" />
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    main { position: relative; z-index: 2; }
+
+    /* ---------- hero ---------- */
+    .gd-hero { max-width: 1160px; margin: 0 auto; padding: 128px 24px 48px; }
+    .gd-kicker { margin: 0 0 12px; font: 400 15px var(--sans); color: var(--text-soft); }
+    .gd-hero h1 { margin: 0 0 16px; font: 500 clamp(40px, 6vw, 64px)/1.04 var(--serif); letter-spacing: -0.03em; color: var(--text); max-width: 16ch; }
+    .gd-hero p { margin: 0; max-width: 40rem; font: 400 18px/1.55 var(--sans); color: var(--text-soft); }
+
+    .gd-quick { max-width: 1160px; margin: 0 auto; padding: 0 24px 64px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .gd-quick a {
+      display: grid; gap: 4px; padding: 16px 20px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      transition: border-color .15s var(--easing);
+    }
+    .gd-quick a:hover { border-color: rgba(46, 42, 37, 0.24); }
+    [data-theme="dark"] .gd-quick a:hover { border-color: rgba(250, 246, 240, 0.24); }
+    .gd-quick b { font: 500 16px var(--sans); color: var(--text); }
+    .gd-quick span { font: 400 14px/1.45 var(--sans); color: var(--text-soft); }
+
+    /* ---------- layout ---------- */
+    .gd-body { max-width: 1160px; margin: 0 auto; padding: 0 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 64px; align-items: start; }
+    .gd-toc { position: sticky; top: 112px; display: grid; gap: 2px; }
+    .gd-toc p { margin: 0 0 8px 12px; font: 400 13px var(--sans); color: var(--text-soft); }
+    .gd-toc a { display: block; padding: 6px 12px; border-radius: 8px; font: 400 14px/20px var(--sans); color: var(--text-soft); transition: background-color .15s var(--easing), color .15s var(--easing); }
+    .gd-toc a:hover { color: var(--text); background: var(--bg-soft); }
+    .gd-toc a.is-current { color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+
+    .gd-section { scroll-margin-top: 104px; padding-bottom: 80px; margin-bottom: 80px; border-bottom: 1px solid var(--border); }
+    .gd-section:last-child { border-bottom: 0; margin-bottom: 0; }
+    .gd-section > h2 { margin: 0 0 12px; font: 500 clamp(30px, 3.6vw, 40px)/1.1 var(--serif); letter-spacing: -0.02em; color: var(--text); }
+    .gd-lead { margin: 0 0 40px; max-width: 42rem; font: 400 17px/1.6 var(--sans); color: var(--text-soft); }
+
+    .gd-topic { margin: 0 0 56px; }
+    .gd-topic:last-child { margin-bottom: 0; }
+    .gd-topic h3 { margin: 0 0 8px; font: 500 22px/1.25 var(--serif); letter-spacing: -0.01em; color: var(--text); }
+    .gd-topic > p { margin: 0 0 16px; max-width: 42rem; font: 400 16px/1.6 var(--sans); color: var(--text-soft); }
+    .gd-topic > p b, .gd-steps b { font-weight: 500; color: var(--text); }
+
+    .gd-steps { margin: 0 0 24px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; max-width: 42rem; }
+    .gd-steps li { counter-increment: s; position: relative; padding-left: 36px; font: 400 16px/1.55 var(--sans); color: var(--text); }
+    .gd-steps li::before {
+      content: counter(s); position: absolute; left: 0; top: 0;
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--surface); box-shadow: inset 0 0 0 1px var(--border);
+      font: 500 12px var(--sans); color: var(--text-soft); font-variant-numeric: tabular-nums;
+    }
+    .gd-points { margin: 0 0 24px; padding: 0 0 0 20px; max-width: 42rem; display: grid; gap: 8px; font: 400 16px/1.55 var(--sans); color: var(--text); }
+    .gd-points li::marker { color: var(--text-soft); }
+
+    .gd-fig { margin: 0; }
+    .gd-fig img {
+      display: block; width: 100%; height: auto;
+      border-radius: 12px; background: var(--bg-soft);
+      box-shadow: 0 0 0 1px var(--border), 0 8px 24px rgba(46, 42, 37, 0.06);
+    }
+    .gd-fig.is-narrow { max-width: 520px; }
+    .gd-fig figcaption { margin-top: 10px; font: 400 14px/1.5 var(--sans); color: var(--text-soft); }
+    .gd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+
+    .gd-note {
+      margin: 0 0 24px; max-width: 42rem; padding: 0 0 0 16px;
+      border-left: 2px solid var(--sage);
+      font: 400 15px/1.55 var(--sans); color: var(--text-soft);
+    }
+    .gd-note b { font-weight: 500; color: var(--text); }
+
+    .gd-status { display: grid; gap: 8px; max-width: 42rem; margin: 0 0 24px; }
+    .gd-status div { display: grid; grid-template-columns: 148px 1fr; gap: 16px; align-items: baseline; padding: 12px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font: 400 15px/1.5 var(--sans); color: var(--text-soft); }
+    .gd-status b { font: 500 14px var(--sans); color: var(--text); }
+    .gd-status i { font-style: normal; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+
+    .gd-keys { display: grid; gap: 8px; max-width: 42rem; margin: 0 0 24px; }
+    .gd-keys div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font: 400 15px var(--sans); color: var(--text); }
+    kbd { font: 400 13px/22px var(--sans); min-width: 24px; padding: 0 7px; text-align: center; border-radius: 6px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--border), 0 1px 0 var(--border); color: var(--text-soft); }
+
+    .gd-cta { max-width: 1160px; margin: 0 auto 96px; padding: 0 24px; }
+    .gd-cta div { padding: 40px; border-radius: 20px; background: #24211D; color: rgba(250, 246, 240, 0.74); display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .gd-cta h2 { margin: 0 0 6px; font: 500 28px/1.15 var(--serif); color: #FAF6F0; }
+    .gd-cta p { margin: 0; font: 400 16px var(--sans); }
+    .gd-cta a { height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 10px; background: #FAF6F0; color: #2E2A25; font: 500 15px var(--sans); }
+    .gd-cta a:hover { background: #fff; }
+
+    @media (max-width: 960px) {
+      .gd-body { grid-template-columns: 1fr; gap: 0; }
+      .gd-toc { display: none; }
+      .gd-pair { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .gd-hero { padding: 104px 20px 32px; }
+      .gd-quick, .gd-body, .gd-cta { padding-left: 20px; padding-right: 20px; }
+      .gd-section { padding-bottom: 56px; margin-bottom: 56px; }
+      .gd-status div { grid-template-columns: 1fr; gap: 4px; }
+      .gd-cta div { padding: 28px 24px; }
+    }
+  </style>
+</head>
+<body data-page="help">
+  <div class="nav-wrap" id="navWrap"><div id="appNav"></div></div>
+
+  <main>
+    <header class="gd-hero">
+      <p class="gd-kicker">Help</p>
+      <h1>How Recipy works</h1>
+      <p>Everything you can do on Recipy, from picking tonight's dinner to sending a shopping list and sharing a recipe of your own. Each part has the steps and a picture of what you'll see.</p>
+    </header>
+
+    <nav class="gd-quick" aria-label="Jump to a topic">
+      <a href="#find"><b>Find something to cook</b><span>Tonight's picks, your fridge, filters and search</span></a>
+      <a href="#recipe"><b>Use a recipe page</b><span>Servings, ticking off, swaps and planning when to eat</span></a>
+      <a href="#cook"><b>Cook mode</b><span>Step by step, with timers, read aloud and notes</span></a>
+      <a href="#list"><b>Shopping list</b><span>One list for every recipe, sorted by aisle, sent to your phone</span></a>
+      <a href="#week"><b>Plan your week</b><span>Breakfast to snacks, Monday to Sunday</span></a>
+      <a href="#account"><b>Your account</b><span>Saved recipes, notes, cooks you follow, the feed</span></a>
+      <a href="#submit"><b>Submit a recipe</b><span>How to send yours in and what happens next</span></a>
+      <a href="#tips"><b>Tips and shortcuts</b><span>Keyboard keys, dark mode and where things are saved</span></a>
+    </nav>
+
+    <div class="gd-body">
+      <aside class="gd-toc" aria-label="On this page">
+        <p>On this page</p>
+        <a href="#find">Find something to cook</a>
+        <a href="#recipe">Use a recipe page</a>
+        <a href="#cook">Cook mode</a>
+        <a href="#list">Shopping list</a>
+        <a href="#week">Plan your week</a>
+        <a href="#school">Cookery School</a>
+        <a href="#editions">Limited editions</a>
+        <a href="#account">Your account</a>
+        <a href="#submit">Submit a recipe</a>
+        <a href="#tips">Tips and shortcuts</a>
+      </aside>
+
+      <div class="gd-content">
+
+        <!-- ============ FIND ============ -->
+        <section class="gd-section" id="find">
+          <h2>Find something to cook</h2>
+          <p class="gd-lead">There are four ways in, depending on how much you've already decided.</p>
+
+          <div class="gd-topic">
+            <h3>Tell it how long you've got</h3>
+            <p>The top of the home page asks what's for breakfast, lunch or dinner, depending on the time of day.</p>
+            <ol class="gd-steps">
+              <li>Under <b>I've got</b>, pick how much time you have: 20, 30 or 45 minutes, or No rush.</li>
+              <li>Under <b>and I fancy</b>, pick a mood such as Comforting, Light &amp; fresh or Spicy. Surprise me ignores the mood.</li>
+              <li>Three recipes appear on the right. Tap <b>Cook this</b> to go straight to the recipe, or <b>Shuffle</b> for three more.</li>
+            </ol>
+            <figure class="gd-fig"><img src="assets/guide/find-tonight.webp" alt="The home page with time and mood choices on the left and a shortlist of three breakfast recipes on the right" loading="lazy" width="1600" height="1000"><figcaption>Your choices are remembered for next time on this device.</figcaption></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Start from what's in your fridge</h3>
+            <p>Scroll to <b>What have you got in?</b> and tap the ingredients you have, or type one into the box and press Add.</p>
+            <ol class="gd-steps">
+              <li>Tap ingredients to select them. Tap again to remove one, or use <b>Clear all</b>.</li>
+              <li>The recipe grid re-sorts so the recipes you can make with the fewest extra things come first.</li>
+              <li>Each card shows how many of its key ingredients you have and what you still need.</li>
+            </ol>
+            <figure class="gd-fig"><img src="assets/guide/find-fridge.webp" alt="Tomatoes and pasta selected in the fridge picker, with recipe cards showing what else each one needs" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Filter and sort the recipes</h3>
+            <p>The bar above the grid has filters such as Vegan, High protein, Curry and Under 30 min. Tap one to show only those recipes, and tap it again to turn it off. You can combine several. <b>Popular</b> on the right changes the order to Quickest or Easiest.</p>
+            <figure class="gd-fig"><img src="assets/guide/find-filters.webp" alt="The Vegan filter switched on, showing the number of matching recipes" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Search</h3>
+            <p>Click <b>Search</b> in the top bar, or press <kbd>/</kbd> or <kbd>⌘</kbd> <kbd>K</kbd> (<kbd>Ctrl</kbd> <kbd>K</kbd> on Windows). Type a dish, an ingredient or a cook's name. Use the arrow keys and Enter, or tap a result. Switch to <b>People</b> to find other cooks.</p>
+            <figure class="gd-fig is-narrow"><img src="assets/guide/find-search.webp" alt="The search box with results for curry" loading="lazy" width="1600" height="1280"></figure>
+          </div>
+        </section>
+
+        <!-- ============ RECIPE ============ -->
+        <section class="gd-section" id="recipe">
+          <h2>Use a recipe page</h2>
+          <p class="gd-lead">Every recipe has the same layout: the overview at the top, then ingredients and steps side by side.</p>
+
+          <div class="gd-topic">
+            <h3>The overview</h3>
+            <p>Under the title you'll see the total time, servings, difficulty and calories. The buttons do the following:</p>
+            <ul class="gd-points">
+              <li><b>Save recipe</b> keeps it in your saved recipes.</li>
+              <li><b>Add to week</b> puts it on your shopping list and into the next free slot of your week.</li>
+              <li><b>Print</b> gives you a clean printable page.</li>
+              <li><b>Share</b> opens your phone's share sheet or copies the link.</li>
+            </ul>
+            <p>The bar below the photo jumps to each part of the recipe, and <b>Cook mode</b> on the right starts cooking step by step.</p>
+            <figure class="gd-fig"><img src="assets/guide/recipe-hero.webp" alt="A recipe page showing the title, cook, time, servings and the save, week, print and share buttons" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Change the servings and tick things off</h3>
+            <ol class="gd-steps">
+              <li>Use <b>−</b> and <b>+</b> next to Serves. Every ingredient amount updates.</li>
+              <li>Tap an ingredient once you've got it out. It's crossed out so you can see what's left.</li>
+              <li>Tick each step as you finish it. The count by Instructions shows how far through you are.</li>
+            </ol>
+            <figure class="gd-fig"><img src="assets/guide/recipe-method.webp" alt="Ingredients on the left with three ticked off, and the first step ticked on the right" loading="lazy" width="1600" height="1000"><figcaption>Your ticks stay put if you leave the page and come back.</figcaption></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Start again</h3>
+            <p>When you cook the same recipe again, tap <b>Start again</b> by the Instructions heading to untick everything at once. If you change your mind, tap <b>Undo</b> on the message that appears.</p>
+            <p>If you come back to a recipe a few hours or more after ticking things, Recipy asks whether you're making it again, with a one-tap <b>Start again</b> or <b>Keep my ticks</b>. Cook mode asks the same question when you open it.</p>
+            <figure class="gd-fig"><img src="assets/guide/recipe-start-again.webp" alt="A message above the method asking Making it again, with Keep my ticks and Start again buttons" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Look closer at an ingredient</h3>
+            <p>Tap the small magnifier next to any ingredient. A panel shows:</p>
+            <ul class="gd-points">
+              <li>Which steps use it, with links that jump to each step.</li>
+              <li>What you can swap it for if you haven't got it.</li>
+              <li>Other recipes that use up the rest.</li>
+              <li>A button to add it to your shopping list, and another to mark it as got.</li>
+            </ul>
+            <figure class="gd-fig"><img src="assets/guide/recipe-lens.webp" alt="The ingredient panel for plain flour, with when it's used, a swap and recipes that use up the rest" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Plan when to eat</h3>
+            <p>In <b>Plan ahead</b>, pick the time you want to eat. Recipy works backwards and tells you when to start, with a timeline of every step.</p>
+            <p><b>Add to my calendar</b> downloads a calendar event with the timeline, the shopping list and a reminder 15 minutes before you need to start. The <b>Eat at 6pm? Start…</b> line at the top of the recipe opens the same planner.</p>
+            <figure class="gd-fig"><img src="assets/guide/recipe-plan.webp" alt="The plan ahead panel showing a start time and a step-by-step timeline" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+        </section>
+
+        <!-- ============ COOK MODE ============ -->
+        <section class="gd-section" id="cook">
+          <h2>Cook mode</h2>
+          <p class="gd-lead">Cook mode turns the recipe into one big instruction at a time, readable from across the kitchen. It keeps your screen awake while it's open.</p>
+
+          <div class="gd-topic">
+            <h3>Gather and prep</h3>
+            <p>Cook mode opens with everything you need. Tap each ingredient as it lands on the counter. <b>Prep ahead</b> lists jobs to do before you start, like dicing or zesting. Press <b>Start step 1</b> when you're ready.</p>
+            <figure class="gd-fig"><img src="assets/guide/cook-gather.webp" alt="Cook mode's gather and prep screen listing the ingredients to get out" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Step by step</h3>
+            <ol class="gd-steps">
+              <li>Press <b>Next</b>, swipe, or use the right arrow key or the space bar to move on. <b>Prev</b> goes back.</li>
+              <li>Longer steps are split into parts so you only read what to do now.</li>
+              <li>Tap a timer to start it. Timers keep running at the bottom of the screen if you move on, and flash and send a notification when they finish.</li>
+              <li><b>Read aloud</b> speaks each instruction. <b>Hands-free</b> lets you say "next", "back" or "repeat" when your hands are messy.</li>
+            </ol>
+            <figure class="gd-fig"><img src="assets/guide/cook-step.webp" alt="A cook mode step with the next action and the ingredients it needs" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Leave yourself notes</h3>
+            <p>Tap <b>Notes</b> to write something for next time, such as "8 minutes, not 6. My hob runs cool". Pin it to this part of the step, the whole step or the whole recipe. Next time you cook it, the note appears exactly where it matters.</p>
+            <p class="gd-note">Notes are private. When you're signed in they're saved to your account. If you're not signed in, they're kept on this device until you sign in.</p>
+            <figure class="gd-fig"><img src="assets/guide/cook-notes.webp" alt="The notes panel in cook mode with quick suggestions such as Took longer than it says" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>When you finish</h3>
+            <p>The last screen congratulates you. If you're signed in, you can add a photo and a caption and <b>Share to Feed</b>. Tap <b>Untick everything for next time</b> to reset the recipe for your next cook.</p>
+          </div>
+        </section>
+
+        <!-- ============ SHOPPING LIST ============ -->
+        <section class="gd-section" id="list">
+          <h2>Shopping list</h2>
+          <p class="gd-lead">Pick a few recipes and Recipy merges their ingredients into one list. It adds up repeats and sorts everything by aisle.</p>
+
+          <div class="gd-topic">
+            <h3>Choose your recipes</h3>
+            <ol class="gd-steps">
+              <li>On the home page, tap <b>Choose your recipes</b> in the bar above the grid.</li>
+              <li>Tap <b>+</b> on each recipe you want. Tap it again to take it off.</li>
+              <li>A bar at the bottom counts what you've chosen. Tap <b>View shopping list</b>, or <b>Done</b> to carry on browsing.</li>
+            </ol>
+            <figure class="gd-fig"><img src="assets/guide/list-choose.webp" alt="Recipe cards in choosing mode, with ticks on the chosen ones and a bar at the bottom" loading="lazy" width="1600" height="1000"><figcaption>You can also add a recipe from its page with Add to week.</figcaption></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Use the list</h3>
+            <div class="gd-pair">
+              <div>
+                <ul class="gd-points">
+                  <li><b>Servings:</b> set how many each recipe should feed. If a recipe is in your week more than once, the list multiplies it for you, for example "4 per meal × 3 meals = 12 servings".</li>
+                  <li><b>Tick off</b> items as they go in the basket. The bar at the top shows your progress.</li>
+                  <li><b>Add your own</b> items, like oat milk or bin bags, in the box under the recipes.</li>
+                  <li><b>Check the cupboard</b> lists staples like oil and salt that you probably have. Tap any you've run out of to add them to the list.</li>
+                  <li><b>Clear ticks</b> unticks everything. <b>Remove everything</b> empties the list.</li>
+                </ul>
+              </div>
+              <figure class="gd-fig"><img src="assets/guide/list-modal.webp" alt="The shopping list with recipes and servings at the top and items grouped by aisle" loading="lazy" width="1360" height="1600"></figure>
+            </div>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Send it to your phone, or someone else's</h3>
+            <ol class="gd-steps">
+              <li>Tap <b>Send list</b>.</li>
+              <li>Choose WhatsApp, Messages or Email, copy it for your notes app, copy a live link, or print it.</li>
+              <li>If you're not signed in, add your first name under <b>Sign it</b> so the other person knows it's from you.</li>
+            </ol>
+            <p>Messages include a live link. Whoever opens it gets the same list on their phone to tick off as they shop, with the servings you chose.</p>
+            <div class="gd-pair">
+              <figure class="gd-fig"><img src="assets/guide/list-send.webp" alt="The send panel with WhatsApp, Messages, Email, notes, live link and print options" loading="lazy" width="1360" height="1600"><figcaption>Sending a list</figcaption></figure>
+              <figure class="gd-fig"><img src="assets/guide/list-shared.webp" alt="A shared list opened by a friend, saying Sam sent you this list" loading="lazy" width="1360" height="1600"><figcaption>What your friend sees</figcaption></figure>
+            </div>
+            <p class="gd-note"><b>Got a list from someone?</b> Tick things off as you shop; your ticks stay on your phone. Tap <b>Add these recipes to my plan</b> to copy the recipes onto your own list.</p>
+          </div>
+        </section>
+
+        <!-- ============ WEEK ============ -->
+        <section class="gd-section" id="week">
+          <h2>Plan your week</h2>
+          <p class="gd-lead">The Week page lays out Monday to Sunday, with breakfast, lunch, dinner, dessert and snacks for each day. It uses the recipes on your shopping list.</p>
+
+          <div class="gd-topic">
+            <h3>Put recipes on days</h3>
+            <ol class="gd-steps">
+              <li>Open <b>Week</b> from the top bar. Recipes on your shopping list are at the top.</li>
+              <li>Drag a recipe onto a slot, or tap <b>Add</b> to drop it into the next free one. Breakfast recipes go into the breakfast row; everything else starts at dinner.</li>
+              <li>Drag a placed recipe to move it or swap it with another. Tap <b>×</b> to take it out.</li>
+              <li>Use the arrows to plan next week or look back.</li>
+            </ol>
+            <figure class="gd-fig"><img src="assets/guide/week-board.webp" alt="The week board with Banana Bread Granola on two breakfasts and a pasta salad on Saturday dinner, and a summary bar" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Your list keeps up</h3>
+            <p>Put a recipe on three days and your shopping list covers three meals of it, so you buy enough. Each confirmation says what the list now covers. The bar at the bottom and the <b>Shopping list</b> button (with its live item count) take you straight back to the list.</p>
+          </div>
+        </section>
+
+        <!-- ============ SCHOOL ============ -->
+        <section class="gd-section" id="school">
+          <h2>Cookery School</h2>
+          <p class="gd-lead">Short guides to the basics: how to cook eggs, tofu, chickpeas and more, and how to tell when they're done.</p>
+
+          <div class="gd-topic">
+            <h3>Try a method</h3>
+            <p>At the bottom of the home page, pick an ingredient and a method, then slide along from soft to hard (or whatever applies) to see what done looks like and how long it takes. Tap <b>Start timer</b> to time it.</p>
+            <figure class="gd-fig"><img src="assets/guide/learn-studio.webp" alt="The Master the basics panel showing boiled eggs with a soft, medium and hard scale and a timer" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Read the full guides</h3>
+            <p>Open <b>Learn</b> from the top bar for every guide. Each one covers the methods, seasoning, common mistakes and recipes to put it to work. Recipes also link to a guide when they use one of these ingredients.</p>
+            <figure class="gd-fig"><img src="assets/guide/learn-guides.webp" alt="The Cookery School page with guides for eggs, tofu and chickpeas" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+        </section>
+
+        <!-- ============ EDITIONS ============ -->
+        <section class="gd-section" id="editions">
+          <h2>Limited editions</h2>
+          <p class="gd-lead">A few recipes come in a second language: the blueberry muffins in Dutch and the Mediterranean pasta salad in Spanish. You'll see a <b>Limited edition</b> label on their cards.</p>
+
+          <div class="gd-topic">
+            <h3>Read it in another language</h3>
+            <p>On the recipe, tap the flag button (for example <b>Bekijk in het Nederlands</b> or <b>Ver en español</b>). The whole recipe switches language, and the button switches it back.</p>
+            <figure class="gd-fig"><img src="assets/guide/edition-toggle.webp" alt="The blueberry muffin recipe shown in Dutch with waving flags in the background" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Learn while you cook</h3>
+            <p>Tap <b>Learn Dutch</b> or <b>Learn Spanish</b>. Cook mode opens in English with the other language underneath each step, and the key words picked out with their meaning. Turn it off any time with <b>Learning: On</b> at the top.</p>
+            <figure class="gd-fig"><img src="assets/guide/edition-learn.webp" alt="Cook mode in English with a Dutch lens panel and Dutch vocabulary chips" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+        </section>
+
+        <!-- ============ ACCOUNT ============ -->
+        <section class="gd-section" id="account">
+          <h2>Your account</h2>
+          <p class="gd-lead">You can use most of Recipy without an account. A free account adds what needs to follow you between devices and other people.</p>
+
+          <div class="gd-topic">
+            <h3>Create one</h3>
+            <div class="gd-pair">
+              <div>
+                <ol class="gd-steps">
+                  <li>Tap <b>Sign up</b> in the top bar (on a phone it's in the menu), or use the email box on the home page.</li>
+                  <li>Enter your email and tap <b>Email me a sign-in link</b>. Open the email on the same device and you're in. No password needed.</li>
+                  <li>Prefer something else? Use <b>Continue with Google</b>, or <b>Use a password instead</b>.</li>
+                </ol>
+                <p class="gd-note">Signing in later works the same way: email link, Google or password.</p>
+              </div>
+              <figure class="gd-fig"><img src="assets/guide/account-signup.webp" alt="The create account box with Google and email sign-in" loading="lazy" width="1120" height="1360"></figure>
+            </div>
+          </div>
+
+          <div class="gd-topic">
+            <h3>What an account adds</h3>
+            <ul class="gd-points">
+              <li><b>Saved recipes</b> on every device, under Saved on your profile (the bookmark button in the top bar opens them).</li>
+              <li><b>Cook notes</b> saved to your account, so they're there whichever device you cook from.</li>
+              <li><b>Follow cooks</b> you like from their profile or a recipe's author card.</li>
+              <li><b>The feed:</b> see what people are cooking, and share your own photo when you finish a recipe in cook mode.</li>
+              <li><b>Reviews:</b> rate a recipe and say how it went, at the bottom of each recipe.</li>
+              <li><b>Submit recipes</b> of your own (see below).</li>
+              <li><b>Your profile</b> shows your recipes and the cooks you follow. Open it from the account menu.</li>
+            </ul>
+            <p class="gd-note"><b>Where your plan lives:</b> your shopping list, week plan and ticks are kept in this browser on this device. To take a list with you, send it to your phone with <b>Send list</b>.</p>
+          </div>
+        </section>
+
+        <!-- ============ SUBMIT ============ -->
+        <section class="gd-section" id="submit">
+          <h2>Submit a recipe</h2>
+          <p class="gd-lead">Share what you cook. Every recipe is checked before it goes live, so the site stays reliable.</p>
+
+          <div class="gd-topic">
+            <h3>Send yours in</h3>
+            <ol class="gd-steps">
+              <li>Sign in, then choose <b>Upload a recipe</b> from the account menu.</li>
+              <li>Already written it down? Paste it into <b>Already written it down? Paste it in</b>, or drop in the file, and Recipy fills in the form for you: ingredients, steps, timers and nutrition. Check what it filled in.</li>
+              <li>Otherwise fill in <b>The basics</b>: title, a short intro, cuisine, time, difficulty, servings and tags.</li>
+              <li>Add a photo, your ingredients (in groups if it helps, like "Dressing") and the method one step at a time.</li>
+              <li>If you know them, add nutrition per serving, equipment and a "Did you know?" fact.</li>
+              <li>Tap <b>Submit for review</b>.</li>
+            </ol>
+            <figure class="gd-fig"><img src="assets/guide/submit-form.webp" alt="The submit a recipe page with the paste-in importer and the basics form" loading="lazy" width="1600" height="1000"></figure>
+          </div>
+
+          <div class="gd-topic">
+            <h3>What happens next</h3>
+            <p>Your recipe goes into the review queue. Check where it's up to under <b>Past Submissions</b> on the same page.</p>
+            <div class="gd-status">
+              <div><b><i style="background:#C9A24B"></i>Awaiting review</b><span>We've got it and it's in the queue. You don't need to do anything.</span></div>
+              <div><b><i style="background:#7A8F3E"></i>Live</b><span>It's published on Recipy with your name on it, and the title links to the recipe.</span></div>
+              <div><b><i style="background:#B3422F"></i>Rejected</b><span>It wasn't published this time. The reason is shown underneath, so you can fix it and send it again.</span></div>
+            </div>
+            <p class="gd-note"><b>Editing a live recipe:</b> your changes go into the review queue too. The current version stays live until the changes are approved.</p>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Tips for getting approved</h3>
+            <ul class="gd-points">
+              <li>Use a real photo of your dish, in good light, without text on it.</li>
+              <li>Give every ingredient an amount and a unit (g, ml, tsp, tbsp), so servings and the shopping list can scale it.</li>
+              <li>Write one action per step, in the order you do them, and put times in the step ("Bake for 15 minutes") so cook mode can offer a timer.</li>
+              <li>Keep the intro to two or three sentences about what makes it worth cooking.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ TIPS ============ -->
+        <section class="gd-section" id="tips">
+          <h2>Tips and shortcuts</h2>
+
+          <div class="gd-topic">
+            <h3>Keyboard shortcuts</h3>
+            <p>Letter shortcuts only work when you're not typing, and never with <kbd>⌘</kbd> or <kbd>Ctrl</kbd>, so copy, paste and the rest stay as normal.</p>
+            <div class="gd-keys">
+              <div>Search <span><kbd>/</kbd> or <kbd>⌘</kbd> <kbd>K</kbd></span></div>
+              <div>Switch light and dark <span><kbd>D</kbd></span></div>
+              <div>Open saved recipes (home page) <span><kbd>B</kbd></span></div>
+              <div>Save this recipe (recipe page) <span><kbd>S</kbd></span></div>
+              <div>Next and previous step in cook mode <span><kbd>→</kbd> <kbd>←</kbd> or <kbd>Space</kbd></span></div>
+              <div>Close cook mode, search or a panel <span><kbd>Esc</kbd></span></div>
+            </div>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Light and dark</h3>
+            <p>The sun and moon button in the top bar switches between light and dark. Cook mode always uses its own dark, low-glare look, whichever you choose.</p>
+          </div>
+
+          <div class="gd-topic">
+            <h3>Still stuck?</h3>
+            <p>Tell us what you were trying to do and we'll help. Use the <a href="coming-soon.html" style="color:var(--text);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--border)">contact page</a>.</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="gd-cta">
+      <div>
+        <div>
+          <h2>Ready to cook?</h2>
+          <p>Pick how long you've got and Recipy does the rest.</p>
+        </div>
+        <a href="index.html">Find a recipe</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="app-shell.js?v=week"></script>
+  <script>
+    /* Highlight the section you're reading in the side list */
+    (function () {
+      const links = [...document.querySelectorAll(".gd-toc a")];
+      const map = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (!e.isIntersecting) return;
+          links.forEach(a => a.classList.remove("is-current"));
+          const a = map.get(e.target.id); if (a) a.classList.add("is-current");
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      document.querySelectorAll(".gd-section").forEach(s => io.observe(s));
+    })();
+  </script>
+</body>
+</html>
