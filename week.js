@@ -256,18 +256,21 @@
     }).join("");
 
     const rows = MEALS.map(([meal, label]) => {
-      const cells = DAYS.map(([day, dayLabel]) => {
+      const cells = DAYS.map(([day, dayLabel], i) => {
         const id = slots[day][meal];
+        const cellDate = new Date(monday);
+        cellDate.setDate(monday.getDate() + i);
+        const today = iso(cellDate) === todayIso;
         const recipe = id ? findRecipe(id) : null;
         const name = recipe ? tidy(recipe.title) : (id ? "Recipe unavailable" : "");
         return `
-          <div class="wk-slot${id ? " is-filled" : ""}" data-day="${day}" data-meal="${meal}" role="gridcell" aria-label="${esc(dayLabel)} ${esc(label)}${name ? ", " + esc(name) : ", empty"}">
+          <div class="wk-slot${id ? " is-filled" : ""}${today ? " is-today" : ""}" data-day="${day}" data-meal="${meal}" role="gridcell" aria-label="${esc(dayLabel)} ${esc(label)}${name ? ", " + esc(name) : ", empty"}">
             ${id ? `
               <article class="wk-card" data-from="slot" data-id="${esc(id)}" data-day="${day}" data-meal="${meal}">
                 ${recipe && recipe.photo ? `<img src="${esc(photo(recipe))}" alt="" />` : `<span class="wk-ph" aria-hidden="true"></span>`}
                 <a href="${recipe ? href(recipe) : "index.html"}">${esc(name)}</a>
                 <button type="button" class="wk-clear" data-clear="${day}:${meal}" aria-label="Remove from ${esc(dayLabel)} ${esc(label)}">×</button>
-              </article>` : `<span class="wk-hint">Drop here</span>`}
+              </article>` : `<span class="wk-hint" aria-hidden="true">+</span>`}
           </div>`;
       }).join("");
       return `<div class="wk-meal" role="rowheader">${label}</div>${cells}`;

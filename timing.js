@@ -217,7 +217,7 @@
     const timeVal = pad(eatAt.getHours()) + ":" + pad(eatAt.getMinutes());
 
     root.innerHTML = `
-      <span class="r-section-tag">Plan dinner</span>
+      <span class="r-section-tag">Plan ahead</span>
       <div class="plan">
         <div class="plan__head">
           <h2>When do you want to eat?</h2>
@@ -243,7 +243,7 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><line x1="12" y1="14" x2="12" y2="18"></line><line x1="10" y1="16" x2="14" y2="16"></line></svg>
               Add to my calendar
             </button>
-            <button type="button" class="plan__btn" data-cook>Start Cook Mode</button>
+            <button type="button" class="plan__btn" data-cook>Start cook mode</button>
             <p class="plan__note" data-cal-note aria-live="polite">Includes the timeline, the shopping list and a reminder 15 min before.</p>
           </div>
         </div>
@@ -259,7 +259,7 @@
           <li class="plan__step plan__step--eat">
             <span class="plan__bar" aria-hidden="true"></span>
             <span class="plan__clock">${fmt(eatAt)}</span>
-            <span class="plan__what">Dinner's up</span>
+            <span class="plan__what">Ready to eat</span>
           </li>
         </ol>
       </div>`;

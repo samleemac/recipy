@@ -56,7 +56,6 @@
       sub.textContent = "Nothing on it yet";
       body.innerHTML = `
         <div class="shop-empty sl-empty">
-          <span aria-hidden="true">🛒</span>
           <strong>Your list is empty</strong>
           <p>Tap <b>+</b> on any recipe card to add it. We'll merge the ingredients into one list, sorted by aisle.</p>
         </div>`;
@@ -105,7 +104,7 @@
       ${!shared ? `
       <form class="sl-add" data-add autocomplete="off">
         <label class="sr-only" for="slAddInput">Add your own item</label>
-        <input id="slAddInput" type="text" maxlength="60" placeholder="Add anything else… e.g. oat milk, bin bags" />
+        <input id="slAddInput" type="text" maxlength="60" placeholder="Add an item, like oat milk" />
         <button type="submit" aria-label="Add item">+</button>
       </form>` : ""}
 
@@ -114,7 +113,7 @@
         const left = items.filter(i => !checked.has(i.key)).length;
         return `
           <section class="shop-recipe-group sl-aisle${left === 0 ? " is-done" : ""}">
-            <div class="shop-recipe-name"><span aria-hidden="true">${a.emoji}</span> ${esc(a.label)} <em>${left ? left : "✓"}</em></div>
+            <div class="shop-recipe-name">${esc(a.label)} <em>${left ? left : "Done"}</em></div>
             ${items.map(i => `
               <div class="shop-item sl-item${checked.has(i.key) ? " is-checked" : ""}" role="checkbox" tabindex="0" aria-checked="${checked.has(i.key)}" data-key="${esc(i.key)}">
                 <span class="shop-item-check" aria-hidden="true">

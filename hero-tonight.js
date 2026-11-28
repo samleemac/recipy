@@ -189,6 +189,27 @@
         <p class="tn-count" data-count></p>
       </div>`;
     renderPicks(false);
+    setBackdrop(pick().cards);
+  }
+
+  /* The hero photo follows the meal the headline asks about:
+     a breakfast dish in the morning, something light at lunch, dinner after 3pm.
+     Picked from the library (not one of the three picks beside it), stable for the day. */
+  function setBackdrop(cards) {
+    const bg = document.getElementById("heroBg");
+    if (!bg) return;
+    const mood = MOODS.find(x => x.id === meal().mood);
+    const used = new Set((cards || []).map(c => c.idx));
+    const pool = (opts.getRecipes() || [])
+      .map((r, idx) => ({ r, idx }))
+      .filter(e => e.r && e.r.photo && !used.has(e.idx) && (e.r.tags || []).some(t => mood.tags.includes(t)));
+    if (!pool.length) return;
+    const e = pool[hash(new Date().toDateString() + mood.id) % pool.length];
+    const url = photo(e.r, 1800);
+    if (bg.dataset.meal === mood.id) return;
+    bg.dataset.meal = mood.id;
+    bg.style.display = "";
+    bg.src = url;
   }
 
   function setChip(group, id) {
