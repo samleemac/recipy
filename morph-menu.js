@@ -72,10 +72,6 @@
       </div>
       <div class="mm-inner">
         <div class="mm-shape"></div>
-        <span class="mm-close-l" aria-hidden="true">Close</span>
-        <button class="mm-close" type="button" aria-label="Close menu" data-mm-close>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
         <ul class="mm-links">${LINKS.map((l, i) => `<li${!l.tiles && LINKS[i - 1]?.tiles ? ' class="mm-split"' : ""}>${l.tiles
           ? `<button class="mm-link mm-has-sub${l.page === page ? " is-current" : ""}" type="button" style="--i:${i}" data-i="${i}" aria-expanded="false"><span>${esc(l.label)}</span><i class="mm-kind mm-kind-sub" aria-hidden="true">${CHEV}</i></button>`
           : `<a class="mm-link mm-direct${l.page === page ? " is-current" : ""}" href="${l.href}" style="--i:${i}" data-i="${i}"${l.page === page ? ' aria-current="page"' : ""}><span>${esc(l.label)}</span><i class="mm-kind mm-kind-go" aria-hidden="true">${ARROW}</i></a>`}</li>`).join("")}</ul>
@@ -93,7 +89,12 @@
             <span class="mm-go">${ARROW}</span>
           </a>
         </div>
-      </div>`;
+      </div>
+        <span class="mm-close-l" aria-hidden="true">Close</span>
+        <button class="mm-close" type="button" aria-label="Close menu" data-mm-close>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+`;
     document.body.appendChild(root);
     inner = $(".mm-inner", root);
     shapeR = $(".mm-shape", root);
@@ -187,7 +188,7 @@
     root.classList.add("is-live", "is-open");
     root.setAttribute("aria-hidden", "false");
     trigger?.setAttribute("aria-expanded", "true");
-    document.documentElement.style.overflow = "hidden";
+    lockScroll(true);
     run(1);
     setTimeout(() => $(".mm-link", root)?.focus({ preventScroll: true, focusVisible: false }), reduce() ? 0 : 420);
   }
@@ -199,11 +200,34 @@
     if (active > -1) closeSub(true);
     hideHover(true);
     trigger?.setAttribute("aria-expanded", "false");
-    document.documentElement.style.overflow = "";
+    lockScroll(false);
     measure();
     run(0);
     (trigger || lastFocus)?.focus?.({ preventScroll: true });
   }
+
+  function lockScroll(on) {
+    document.documentElement.style.overflow = on ? "hidden" : "";
+    document.body.style.overflow = on ? "hidden" : "";
+  }
+
+  /* Back/forward cache (iOS swipe back, browser Back): never come back to an open menu. */
+  function resetClosed() {
+    cancelAnimationFrame(raf);
+    open = false; prog = 0; active = -1;
+    lockScroll(false);
+    trigger?.setAttribute("aria-expanded", "false");
+    if (!root) return;
+    root.classList.remove("is-open", "is-live", "has-sub");
+    root.setAttribute("aria-hidden", "true");
+    shapeR.style.clipPath = "inset(0 0 100% 100%)";
+    subp.className = "mm-subp";
+    markActive(-1);
+    $$(".mm-tiles", root).forEach(g => g.classList.remove("is-on"));
+    $$(".mm-tiles .mm-tile", root).forEach(t => t.classList.remove("is-in"));
+  }
+  addEventListener("pageshow", (e) => { if (e.persisted) resetClosed(); });
+  addEventListener("pagehide", () => { if (open) resetClosed(); });
 
   /* ---------- hover circle ---------- */
   function showHover(i) {
@@ -261,6 +285,7 @@
     void shapeL.offsetWidth;
     shapeL.style.transition = "";
     subp.classList.add("is-panel");
+    root.classList.add("has-sub");
     revealTiles(i, .38);
     if (narrow()) setTimeout(() => $(".mm-back", root)?.focus({ preventScroll: true }), 500);
   }
@@ -271,6 +296,7 @@
     markActive(-1);
     hideTiles(i);
     subp.classList.remove("is-live");
+    root.classList.remove("has-sub");
     subp.classList.add("is-closing");
     subp.classList.remove("is-panel");
     setTimeout(() => { subp.classList.remove("is-closing"); if (active < 0) subp.classList.remove("is-hover"); }, 400);
@@ -307,7 +333,7 @@
       if (!open) return;
       if (e.key === "Escape") { e.preventDefault(); if (active > -1) closeSub(); else closeMenu(); return; }
       if (e.key === "Tab") {
-        const f = $$('a[href], button:not([disabled])', root).filter(el => el.offsetParent !== null && getComputedStyle(el).visibility !== "hidden" && !el.closest(".mm-tiles:not(.is-on)"));
+        const f = $$('a[href], button:not([disabled])', root).filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && getComputedStyle(el).pointerEvents !== "none" && !el.closest(".mm-tiles:not(.is-on)"));
         if (!f.length) return;
         const first = f[0], last = f[f.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }

@@ -31,6 +31,8 @@
   --mm-olive-ink: #23240F;
   position: fixed; inset: 0; z-index: 90;
   pointer-events: none;
+  overscroll-behavior: contain;
+  touch-action: manipulation;
   color: var(--mm-ink);
   font-family: var(--sans, Inter, system-ui, sans-serif);
 }
@@ -73,7 +75,7 @@
 .mm-shape { position: absolute; inset: 0; background: var(--mm-panel); clip-path: inset(0 0 100% 100%); }
 
 .mm-close {
-  position: absolute; top: calc(var(--bm) - var(--u) * .3125); right: calc(var(--bm) - var(--u) * .4375);
+  position: fixed; z-index: 6; top: calc(var(--bm) - var(--u) * .3125); right: calc(var(--bm) - var(--u) * .4375);
   width: calc(var(--u) * 3.375); height: calc(var(--u) * 3.375);
   border-radius: 50%;
   background: var(--mm-olive) !important; color: var(--mm-olive-ink) !important;
@@ -84,7 +86,7 @@
 .mm.is-open .mm-close { transform: scale(1); transition: transform .4s var(--eo) .18s; }
 .mm.is-open .mm-close:hover { transform: scale(1.1); transition-delay: 0s; }
 .mm-close-l {
-  position: absolute;
+  position: fixed; z-index: 6; pointer-events: none;
   top: calc(var(--bm) - var(--u) * .3125);
   right: calc(var(--bm) - var(--u) * .4375 + var(--u) * 3.375 + var(--bm));
   height: calc(var(--u) * 3.375);
@@ -95,7 +97,8 @@
 }
 .mm.is-open .mm-close-l { opacity: 1; transform: none; transition: opacity .4s var(--eo) .58s, transform .4s var(--eo) .58s; }
 
-.mm-links { position: absolute; top: 0; left: 0; margin: 0; padding: var(--rows-top) 0 0 var(--bm); list-style: none; }
+/* the list starts at the first row, so it never sits over the close button */
+.mm-links { position: absolute; top: var(--rows-top); left: 0; margin: 0; padding: 0 0 0 var(--bm); list-style: none; }
 .mm-link {
   position: relative;
   display: flex; align-items: center; justify-content: space-between;
@@ -261,7 +264,7 @@
 .mm-subp.is-panel .mm-arrow { opacity: 0; transition: none; }
 .mm-subp.is-panel .mm-subp-shape { opacity: 1; transform: none !important; clip-path: inset(var(--gm) 0 var(--gm) var(--gm) round var(--rp)); transition: clip-path .6s var(--eio4); }
 .mm-subp.is-closing .mm-subp-shape { opacity: 1; transition: clip-path .4s var(--eio2); }
-.mm-tiles { position: absolute; inset: 0; padding: calc(var(--u) * 1.25) var(--gm) calc(var(--u) * 1.25) calc(var(--u) * 1.25); display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--gg); pointer-events: none; }
+.mm-tiles { position: absolute; inset: 0; z-index: 1; padding: calc(var(--u) * 1.25) var(--gm) calc(var(--u) * 1.25) calc(var(--u) * 1.25); display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--gg); pointer-events: none; }
 .mm-tiles.is-on { pointer-events: auto; }
 .mm-tiles .mm-tile { height: auto; }
 .mm-back { display: none !important; }
@@ -279,13 +282,14 @@
   .mm-subp.is-panel .mm-subp-shape { clip-path: inset(var(--gm) round var(--rp)); }
   .mm-tiles { padding: calc(var(--bm) + var(--bh) + 14px) calc(var(--u) * 1.25) calc(var(--u) * 1.25); }
   .mm-back {
-    position: absolute; top: var(--bm); left: var(--bm);
+    position: absolute; z-index: 3; top: var(--bm); left: var(--bm);
     height: var(--bh); padding: 0 16px 0 12px;
     border-radius: 100px; background: var(--mm-pill) !important;
     display: flex !important; align-items: center; gap: 6px;
     font: 500 14px var(--sans, Inter, sans-serif);
     opacity: 0; transition: opacity .3s var(--eo);
   }
+  .mm.has-sub .mm-close-l { opacity: 0 !important; }
   .mm-subp.is-panel .mm-back { opacity: 1; transition: opacity .3s var(--eo) .45s; }
   .mm-foot-row { padding-inline: var(--off) 0; }
   .mm-sub { gap: 6px 24px; }
