@@ -6,24 +6,24 @@
   const UNS = (id, w = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=72`;
   const ARROW = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const BACK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
-  const CHEV = '<svg class="mm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
   const LINKS = [
     { label: "Recipes", page: "home", tiles: [
       { img: UNS("photo-1565299585323-38d6b0865b47"), title: "Quick dinners, under 30 minutes", href: "index.html?tag=Quick" },
-      { solid: true, title: "Limited editions", links: [
+      { solid: true, img: UNS("photo-1708649360696-ce780660a9c2"), title: "Limited editions", tag: "Dutch and Spanish", desc: "Recipes in Dutch and Spanish, with a learn-the-language mode.", links: [
         ["Dutch blueberry muffins", "recipe.html?slug=berried-treasure-blueberry-muffins-nl"],
         ["How limited editions work", "help.html#editions"] ] },
       { img: UNS("photo-1631452180519-c014fe946bc7"), title: "Comfort food", href: "index.html?tag=Comfort" } ] },
     { label: "Your week", page: "week", tiles: [
       { img: UNS("photo-1512621776951-a57141f2eefd"), title: "Plan your week", href: "week.html" },
-      { solid: true, title: "Shopping list", links: [
+      { solid: true, img: UNS("photo-1546069901-ba9599a7e63c"), title: "Shopping list", tag: "Shared lists", desc: "Everything for your week in one list, scaled to how many you're feeding.", links: [
         ["Open your list", "index.html#shopping"],
         ["How shared lists work", "help.html#list"] ] },
       { img: UNS("photo-1585937421612-70a008356fbe"), title: "Cook from what's in your fridge", href: "index.html#fridge" } ] },
     { label: "Cookery school", page: "learn", tiles: [
       { img: UNS("photo-1517686469429-8bdb88b9f907"), title: "Technique guides", href: "learn.html" },
-      { solid: true, title: "The basics", links: [
+      { solid: true, img: UNS("photo-1623428187425-873f16e10554"), title: "The basics", tag: "Step by step", desc: "Step-by-step guides with times, seasoning and fixes.", links: [
         ["How to cook tofu", "technique.html?slug=how-to-cook-tofu"],
         ["How to cook chickpeas", "technique.html?slug=how-to-cook-chickpeas"] ] },
       { img: UNS("photo-1607958996333-41aef7caefaa"), title: "Learn Dutch while you bake", href: "recipe.html?slug=berried-treasure-blueberry-muffins-nl" } ] },
@@ -43,7 +43,7 @@
 
   function tilesHtml(l, i) {
     return `<div class="mm-tiles" data-for="${i}">${l.tiles.map(t => t.solid
-      ? `<div class="mm-tile mm-solid"><span class="mm-t">${esc(t.title)}</span><ul>${t.links.map(([x, h]) => `<li><a href="${h}">${esc(x)}</a></li>`).join("")}</ul></div>`
+      ? `<div class="mm-tile mm-solid">${t.img ? `<span class="mm-media"><img data-src="${t.img}" alt=""></span>` : ""}<div class="mm-solid-text">${t.tag ? `<span class="mm-tag">${esc(t.tag)}</span>` : ""}<span class="mm-t">${esc(t.title)}</span>${t.desc ? `<p class="mm-desc">${esc(t.desc)}</p>` : ""}</div><ul>${t.links.map(([x, h]) => `<li><a href="${h}"><span>${esc(x)}</span>${ARROW}</a></li>`).join("")}</ul></div>`
       : `<a class="mm-tile" href="${t.href}"><span class="mm-media"><img data-src="${t.img}" alt=""></span><span class="mm-t">${esc(t.title)}</span><span class="mm-go">${ARROW}</span></a>`).join("")}</div>`;
   }
 
@@ -76,9 +76,9 @@
         <button class="mm-close" type="button" aria-label="Close menu" data-mm-close>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
-        <ul class="mm-links">${LINKS.map((l, i) => `<li>${l.tiles
-          ? `<button class="mm-link${l.page === page ? " is-current" : ""}" type="button" style="--i:${i}" data-i="${i}" aria-expanded="false"><span>${esc(l.label)}</span>${CHEV}</button>`
-          : `<a class="mm-link${l.page === page ? " is-current" : ""}" href="${l.href}" style="--i:${i}" data-i="${i}"${l.page === page ? ' aria-current="page"' : ""}><span>${esc(l.label)}</span></a>`}</li>`).join("")}</ul>
+        <ul class="mm-links">${LINKS.map((l, i) => `<li${!l.tiles && LINKS[i - 1]?.tiles ? ' class="mm-split"' : ""}>${l.tiles
+          ? `<button class="mm-link mm-has-sub${l.page === page ? " is-current" : ""}" type="button" style="--i:${i}" data-i="${i}" aria-expanded="false"><span>${esc(l.label)}</span><i class="mm-kind mm-kind-sub" aria-hidden="true">${CHEV}</i></button>`
+          : `<a class="mm-link mm-direct${l.page === page ? " is-current" : ""}" href="${l.href}" style="--i:${i}" data-i="${i}"${l.page === page ? ' aria-current="page"' : ""}><span>${esc(l.label)}</span><i class="mm-kind mm-kind-go" aria-hidden="true">${ARROW}</i></a>`}</li>`).join("")}</ul>
         <div class="mm-foot">
           <div class="mm-foot-row">
             <ul class="mm-sub" id="mmSub"></ul>
