@@ -286,6 +286,37 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--serif); font-weight: 700; letter-
 .nav-signup:hover { background: #fff; color: #2E2A25; }
 @media (max-width: 900px) { .nav-signup { display: none !important; } }
 
+/* Menu button: opens the morphing menu (morph-menu.css). Light pill so it
+   reads as a button, with the word and the icon together. */
+.menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 16px;
+  border-radius: 100px;
+  background: #FFFFFF;
+  color: #2E2A25;
+  font: 500 14px var(--sans);
+  white-space: nowrap;
+  flex: none;
+  transition: background-color .15s var(--easing), transform .15s var(--easing);
+}
+.menu-trigger:hover { background: #F2ECE2; }
+.menu-trigger:active { transform: scale(.97); }
+.menu-trigger svg { flex: none; }
+[data-theme="dark"] .menu-trigger { background: #FAF6F0; color: #1E1B18; }
+@media (max-width: 760px) {
+  .nav .theme-toggle { display: none; }
+  .nav:has(.nav-crumb) .cmdk-trigger { display: none; }
+  .nav .nav-crumb { display: none !important; }
+  .menu-trigger { height: 38px; padding: 0 12px 0 14px; }
+}
+@media (max-width: 380px) {
+  .menu-trigger span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .menu-trigger { width: 38px; padding: 0; justify-content: center; }
+}
+
 .nav-crumb {
   font: 500 13px var(--sans);
   color: var(--text-soft);

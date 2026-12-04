@@ -2870,11 +2870,25 @@
         if (decoded && window.RecipyShopUI.openShared(decoded, recipes)) {
           openShoppingList();
         } else if (location.hash === "#shopping") {
-          /* linked from the Week page */
+          /* linked from the Week page or the menu */
           openShoppingList();
           history.replaceState(null, "", location.pathname + location.search);
         }
+        /* from the menu: ?tag=Quick picks a filter, ?search=1 opens search */
+        const params = new URLSearchParams(location.search);
+        const tag = params.get("tag");
+        const pill = tag && $$(".pill").find(p => p.dataset.filter === tag);
+        if (pill && !pill.classList.contains("is-active")) {
+          pill.click();
+          setTimeout(() => $("#filterBar")?.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
+        }
+        if (params.get("search") === "1") setTimeout(() => cmdk.open(), 150);
+        if (tag || params.has("search")) history.replaceState(null, "", location.pathname + location.hash);
       }
+      /* the menu's "Open your list" when already on this page */
+      window.addEventListener("hashchange", () => {
+        if (location.hash === "#shopping") { openShoppingList(); history.replaceState(null, "", location.pathname + location.search); }
+      });
 
       // Restore plan-mode state if plan is non-empty
       if (getPlan().size > 0) updatePlanBar();

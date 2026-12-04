@@ -88,27 +88,14 @@
         <div class="nav-brand">${brand}</div>
         ${isCrumbPage
           ? `<div class="nav-crumb"><a href="${crumbHref}">${crumbLabel}</a> · <strong id="navCrumbTitle">${escapeHtml(recipeTitle)}</strong></div>`
-          : `<ul class="nav-links">
-              ${navLink("index.html", "Recipes", "home", page)}
-              ${navLink("week.html", "Week", "week", page)}
-              ${navLink("learn.html", "Learn", "learn", page)}
-              ${navLink("help.html", "Help", "help", page)}
-              <li data-auth="user">${innerNavLink("feed.html", "Feed", "feed", page)}</li>
-              <li data-auth="user">${innerNavLink("upload.html", "Submit", "upload", page)}</li>
-              <li data-auth="admin">${innerNavLink("admin.html", "Admin", "admin", page)}</li>
-            </ul>`}
+          : ""}
         <div class="nav-right">
-          ${isCrumbPage ? `<a href="week.html" class="nav-week">Week</a>` : ""}
           ${showCmdk ? `
           <button class="cmdk-trigger" id="cmdkTrigger" type="button" aria-label="Search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <span class="label">Search</span>
             <span class="kbd" aria-hidden="true"><span id="kbdKey">⌘K</span></span>
           </button>` : ""}
-          ${isCrumbPage ? "" : `
-          <button class="icon-btn nav-hamburger" id="navHamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-          </button>`}
           <button class="nav-signup" data-auth="guest" id="navSignup" type="button">Sign up</button>
           <div class="nav-icons">
             <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">${SVG_SUN}${SVG_MOON}</button>
@@ -159,19 +146,13 @@
               </div>
             </div>
           </div>
+          <button class="menu-trigger" id="menuTrigger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mm">
+            <span>Menu</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg>
+          </button>
         </div>
       </nav>
-      ${isCrumbPage ? "" : `
-      <div class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
-        <a href="index.html" class="${page === "home" ? "is-active" : ""}">Recipes</a>
-        <a href="week.html" class="${page === "week" ? "is-active" : ""}">Week</a>
-        <a href="learn.html" class="${page === "learn" ? "is-active" : ""}">Learn</a>
-        <a href="help.html" class="${page === "help" ? "is-active" : ""}">Help</a>
-        <a data-auth="guest" href="#" id="mobileSignup">Create a free account</a>
-        <a data-auth="user" href="feed.html" class="${page === "feed" ? "is-active" : ""}">Feed</a>
-        <a data-auth="user" href="upload.html" class="${page === "upload" ? "is-active" : ""}">Submit</a>
-        <a data-auth="admin" href="admin.html" class="${page === "admin" ? "is-active" : ""}">Admin</a>
-      </div>`}`;
+`;
   }
 
   function innerNavLink(href, label, pageKey, activePage) {
@@ -508,11 +489,6 @@
       openAuthModal();
     });
     $("#navSignup")?.addEventListener("click", () => openAuthModal("signup", { source: "nav" }));
-    $("#mobileSignup")?.addEventListener("click", (e) => {
-      e.preventDefault();
-      $("#mobileNav")?.classList.remove("open");
-      openAuthModal("signup", { source: "nav" });
-    });
     $("#accountBtn")?.addEventListener("click", (e) => {
       e.stopPropagation();
       const menu = $("#accountMenu");
@@ -537,36 +513,47 @@
     initNavScroll();
     setHeroIssue();
     initNavBookmark();
-    initMobileNav();
+    initMorphMenu();
 
     const isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
     const kbdKey = $("#kbdKey");
     if (kbdKey) kbdKey.textContent = isMac ? "⌘K" : "Ctrl K";
   }
 
-  function initMobileNav() {
-    const burger = $("#navHamburger");
-    const menu = $("#mobileNav");
-    if (!burger || !menu) return;
-    burger.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = menu.classList.toggle("open");
-      burger.setAttribute("aria-expanded", String(open));
-      burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  /* The morphing menu lives in morph-menu.js/.css, loaded here so every page gets it. */
+  function initMorphMenu() {
+    const trigger = $("#menuTrigger");
+    if (!trigger) return;
+    if (!document.querySelector('link[href^="morph-menu.css"]')) {
+      const l = document.createElement("link");
+      l.rel = "stylesheet"; l.href = "morph-menu.css?v=1";
+      document.head.appendChild(l);
+    }
+    const start = () => window.RecipyMenu.init({
+      trigger,
+      page: mountOptions.page,
+      user: currentUser,
+      openAuth: (mode) => openAuthModal(mode === "signup" ? "signup" : "signin", { source: "menu" }),
+      signOut: async () => { await window.RECIPY?.auth?.signOut?.(); toast("Signed out"); },
+      toggleTheme: () => $("#themeToggle")?.click(),
+      search: () => {
+        const k = $("#cmdkTrigger");
+        if (k) k.click(); else location.href = "index.html?search=1";
+      },
     });
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("#mobileNav") && !e.target.closest("#navHamburger")) {
-        menu.classList.remove("open");
-        burger.setAttribute("aria-expanded", "false");
-      }
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && menu.classList.contains("open")) {
-        menu.classList.remove("open");
-        burger.setAttribute("aria-expanded", "false");
-        burger.focus();
-      }
-    });
+    if (window.RecipyMenu) { start(); return; }
+    /* a click before the script arrives still opens it */
+    let queued = false;
+    const early = () => { queued = true; };
+    trigger.addEventListener("click", early);
+    const sc = document.createElement("script");
+    sc.src = "morph-menu.js?v=1";
+    sc.onload = () => {
+      trigger.removeEventListener("click", early);
+      start();
+      if (queued) window.RecipyMenu.open();
+    };
+    document.head.appendChild(sc);
   }
 
   function initNavBookmark() {
@@ -591,6 +578,7 @@
       applyPendingMeta(user);
     }
     applyUserState(currentProfile || (currentUser ? _fallbackProfile(currentUser) : null));
+    window.RecipyMenu?.setUser(currentUser);
     authListeners.forEach((cb) => {
       try { cb(currentUser, currentProfile); } catch (_) {}
     });
