@@ -300,8 +300,11 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--serif); font-weight: 700; letter-
   font: 500 14px var(--sans);
   white-space: nowrap;
   flex: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color .15s var(--easing), transform .15s var(--easing);
 }
+@media (hover: none) { .menu-trigger:hover { background: #FFFFFF; } }
 .menu-trigger:hover { background: #F2ECE2; }
 .menu-trigger:active { transform: scale(.97); }
 .menu-trigger svg { flex: none; }

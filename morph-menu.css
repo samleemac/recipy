@@ -73,6 +73,7 @@
 /* right panel: a full-size layer whose clip starts as the Menu button */
 .mm-inner { position: fixed; top: 0; right: 0; bottom: 0; width: calc(50vw - var(--gg) / 2); }
 .mm-shape { position: absolute; inset: 0; background: var(--mm-panel); clip-path: inset(0 0 100% 100%); }
+.mm:not(.is-live) .mm-shape, .mm:not(.is-live) .mm-subp { visibility: hidden; }
 
 .mm-close {
   position: fixed; z-index: 6; top: calc(var(--bm) - var(--u) * .3125); right: calc(var(--bm) - var(--u) * .4375);

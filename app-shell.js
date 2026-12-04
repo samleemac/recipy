@@ -526,7 +526,7 @@
     if (!trigger) return;
     if (!document.querySelector('link[href^="morph-menu.css"]')) {
       const l = document.createElement("link");
-      l.rel = "stylesheet"; l.href = "morph-menu.css?v=5";
+      l.rel = "stylesheet"; l.href = "morph-menu.css?v=6";
       document.head.appendChild(l);
     }
     const start = () => window.RecipyMenu.init({
@@ -547,7 +547,7 @@
     const early = () => { queued = true; };
     trigger.addEventListener("click", early);
     const sc = document.createElement("script");
-    sc.src = "morph-menu.js?v=5";
+    sc.src = "morph-menu.js?v=6";
     sc.onload = () => {
       trigger.removeEventListener("click", early);
       start();

@@ -349,7 +349,12 @@
       trigger = opts.trigger;
       if (trigger) {
         trigger.addEventListener("click", () => (open ? closeMenu() : openMenu()));
-        trigger.addEventListener("pointerenter", () => { if (!root) build(); loadImages(); }, { once: true });
+        /* Build the menu ahead of time, never during a tap: iOS Safari swallows the
+           first tap if the page changes on touch, which made the menu need two taps. */
+        const prebuild = () => { if (!root) build(); };
+        if (document.readyState === "complete") setTimeout(prebuild, 0);
+        else addEventListener("load", () => setTimeout(prebuild, 0), { once: true });
+        trigger.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { prebuild(); loadImages(); } });
       }
     },
     setUser(user) { opts.user = user; if (root) renderSub(user); },
