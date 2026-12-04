@@ -526,7 +526,7 @@
     if (!trigger) return;
     if (!document.querySelector('link[href^="morph-menu.css"]')) {
       const l = document.createElement("link");
-      l.rel = "stylesheet"; l.href = "morph-menu.css?v=6";
+      l.rel = "stylesheet"; l.href = "morph-menu.css?v=7";
       document.head.appendChild(l);
     }
     const start = () => window.RecipyMenu.init({
